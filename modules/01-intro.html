@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 01: Introduction | HOLODECK</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;700&family=Orbitron:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/lcars.css">
+    <link rel="stylesheet" href="../css/module.css">
+</head>
+
+<body>
+    <div class="lcars-frame">
+        <!-- Left Sidebar -->
+        <aside class="lcars-sidebar">
+            <div class="lcars-elbow-top"></div>
+            <a href="01-intro.html" class="lcars-bar orange active"></a>
+            <a href="02-prerequisites.html" class="lcars-bar gold"></a>
+            <a href="03-basic-setup.html" class="lcars-bar beige"></a>
+            <a href="04-docker-in-docker.html" class="lcars-bar blue"></a>
+            <a href="05-ai-tools.html" class="lcars-bar purple"></a>
+            <a href="06-networking.html" class="lcars-bar pink"></a>
+            <a href="07-automation.html" class="lcars-bar orange"></a>
+            <a href="08-dashboard.html" class="lcars-bar gold"></a>
+            <a href="09-stress-testing.html" class="lcars-bar beige"></a>
+            <a href="10-advanced.html" class="lcars-bar blue"></a>
+            <div class="lcars-elbow-bottom"></div>
+        </aside>
+
+        <!-- Header -->
+        <header class="lcars-header">
+            <div class="lcars-header-cap"></div>
+            <div class="lcars-header-title">
+                <a href="../index.html" class="back-link">← HOLODECK</a>
+                <span class="module-indicator">MODULE 01</span>
+            </div>
+            <div class="lcars-header-end">
+                <span>INTRODUCTION</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="lcars-main module-content">
+            <article>
+                <!-- Module Title -->
+                <header class="module-header">
+                    <div class="module-number-large">01</div>
+                    <div class="module-title-block">
+                        <h1>Introduction to Dev Containers</h1>
+                        <p class="module-subtitle">What they are, why you need them, and the vision behind the
+                            Antigravity AI Sandbox</p>
+                    </div>
+                </header>
+
+                <!-- Learning Objectives -->
+                <section class="objectives-panel">
+                    <h2>🎯 Learning Objectives</h2>
+                    <ul>
+                        <li>Understand what dev containers are and the problems they solve</li>
+                        <li>Learn the benefits of containerized development environments</li>
+                        <li>Discover the vision behind the Antigravity AI Sandbox</li>
+                        <li>See what you'll build by the end of this course</li>
+                    </ul>
+                </section>
+
+                <!-- Main Content -->
+                <section class="content-section">
+                    <h2>The Problem: "It Works on My Machine"</h2>
+
+                    <p>Every developer has heard it. Every developer has said it. The dreaded phrase that has launched a
+                        thousand debugging sessions:</p>
+
+                    <blockquote class="lcars-quote">
+                        "But it works on my machine!" 🤷
+                    </blockquote>
+
+                    <div class="meme-container">
+                        <img src="../assets/images/data-meme.png" alt="Data: It works on my machine meme">
+                    </div>
+
+                    <p>The root cause? <strong>Environment inconsistency.</strong> Your local machine has a unique
+                        combination of:</p>
+
+                    <ul class="feature-list">
+                        <li>Operating system and version</li>
+                        <li>Installed languages and runtimes (Node, Python, etc.)</li>
+                        <li>Global packages and their versions</li>
+                        <li>Environment variables</li>
+                        <li>Database configurations</li>
+                        <li>Hidden dependencies you installed years ago and forgot about</li>
+                    </ul>
+
+                    <p>When you share code with a teammate, deploy to production, or revisit a project after 6 months,
+                        these differences cause mysterious failures.</p>
+                </section>
+
+                <section class="content-section">
+                    <h2>The Solution: Dev Containers</h2>
+
+                    <div class="definition-panel">
+                        <h3>Definition</h3>
+                        <p>A <strong>dev container</strong> (development container) is a fully configured, containerized
+                            development environment that runs inside Docker. Your code executes inside the container,
+                            but you interact with it through your regular editor (VS Code).</p>
+                    </div>
+
+                    <p>Think of it as a <em>portable, reproducible development environment</em> that you can:</p>
+
+                    <div class="benefits-grid">
+                        <div class="benefit-card">
+                            <div class="benefit-icon">📦</div>
+                            <h4>Package</h4>
+                            <p>Define your entire environment in a few configuration files</p>
+                        </div>
+                        <div class="benefit-card">
+                            <div class="benefit-icon">🔄</div>
+                            <h4>Share</h4>
+                            <p>Commit to Git so everyone gets the same setup</p>
+                        </div>
+                        <div class="benefit-card">
+                            <div class="benefit-icon">🚀</div>
+                            <h4>Reproduce</h4>
+                            <p>Spin up identical environments anywhere Docker runs</p>
+                        </div>
+                        <div class="benefit-card">
+                            <div class="benefit-icon">🗑️</div>
+                            <h4>Dispose</h4>
+                            <p>Delete and recreate without polluting your host machine</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>How It Works</h2>
+
+                    <div class="diagram-container">
+                        <pre class="lcars-diagram">
+┌─────────────────────────────────────────────────────────────┐
+│  YOUR MACHINE (Windows/Mac/Linux)                           │
+│                                                             │
+│   ┌─────────────────────────────────────────────────────┐   │
+│   │  VS Code                                            │   │
+│   │    ↓ (Remote Connection)                            │   │
+│   └─────────────────────────────────────────────────────┘   │
+│                         │                                   │
+│   ┌─────────────────────┴───────────────────────────────┐   │
+│   │  Docker                                             │   │
+│   │   ┌─────────────────────────────────────────────┐   │   │
+│   │   │  Dev Container                              │   │   │
+│   │   │   • Node.js 22                              │   │   │
+│   │   │   • Python 3.12                             │   │   │
+│   │   │   • Your project code                       │   │   │
+│   │   │   • All dependencies                        │   │   │
+│   │   │   • Extensions & tools                      │   │   │
+│   │   └─────────────────────────────────────────────┘   │   │
+│   └─────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+                        </pre>
+                    </div>
+
+                    <p>When you open a project with a dev container configuration, VS Code:</p>
+                    <ol>
+                        <li>Builds/pulls the Docker image defined in your config</li>
+                        <li>Creates a container from that image</li>
+                        <li>Mounts your project folder into the container</li>
+                        <li>Connects to the container remotely</li>
+                        <li>Installs configured extensions inside the container</li>
+                    </ol>
+
+                    <p>You work as if everything is local, but it's all running in a clean, reproducible container.</p>
+                </section>
+
+                <section class="content-section">
+                    <h2>The Antigravity Vision</h2>
+
+                    <p>This course doesn't just teach basic dev containers. We're building something more ambitious:</p>
+
+                    <div class="vision-panel">
+                        <h3>🚀 The Antigravity AI Sandbox</h3>
+                        <p>A dev container that can:</p>
+                        <ul>
+                            <li><strong>Run AI agents</strong> — Gemini CLI, Claude, and other AI tools pre-installed
+                            </li>
+                            <li><strong>Spawn sub-containers</strong> — Docker-in-Docker capability for parallel workers
+                            </li>
+                            <li><strong>Persist to host</strong> — Write files that survive container restarts</li>
+                            <li><strong>Network containers</strong> — Allow containers to communicate with each other
+                            </li>
+                            <li><strong>Monitor everything</strong> — Real-time dashboard showing all running containers
+                            </li>
+                        </ul>
+                    </div>
+
+                    <p>By the end of this course, you'll have a development environment that looks like this:</p>
+
+                    <div class="diagram-container">
+                        <pre class="lcars-diagram">
+┌─────────────────────────────────────────────────────────────────────┐
+│  Windows Host (C:\antigravity)                                      │
+│                                                                     │
+│    ┌─ Docker Desktop ──────────────────────────────────────────┐    │
+│    │                                                           │    │
+│    │   ┌─ Dev Container (antigravity-main) ─────────────────┐  │    │
+│    │   │  • Gemini CLI & Claude                             │  │    │
+│    │   │  • Docker socket mounted                           │  │    │
+│    │   │  • Health checks & aliases                         │  │    │
+│    │   │                                                    │  │    │
+│    │   │   ┌─ Sub-Container 1 ─┐  ┌─ Sub-Container 2 ─┐     │  │    │
+│    │   │   │  Worker task      │  │  Worker task      │     │  │    │
+│    │   │   └───────────────────┘  └───────────────────┘     │  │    │
+│    │   └────────────────────────────────────────────────────┘  │    │
+│    │                                                           │    │
+│    │   ← antigravity-net (shared network) →                    │    │
+│    └───────────────────────────────────────────────────────────┘    │
+│                                                                     │
+│    exports/ ← Files written by containers persist here             │
+└─────────────────────────────────────────────────────────────────────┘
+                        </pre>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>What You'll Learn</h2>
+
+                    <div class="module-preview-grid">
+                        <div class="preview-card">
+                            <span class="preview-num">02</span>
+                            <span class="preview-title">Prerequisites</span>
+                        </div>
+                        <div class="preview-card">
+                            <span class="preview-num">03</span>
+                            <span class="preview-title">Basic Setup</span>
+                        </div>
+                        <div class="preview-card">
+                            <span class="preview-num">04</span>
+                            <span class="preview-title">Docker-in-Docker</span>
+                        </div>
+                        <div class="preview-card">
+                            <span class="preview-num">05</span>
+                            <span class="preview-title">AI Tools</span>
+                        </div>
+                        <div class="preview-card">
+                            <span class="preview-num">06</span>
+                            <span class="preview-title">Networking</span>
+                        </div>
+                        <div class="preview-card">
+                            <span class="preview-num">07</span>
+                            <span class="preview-title">Automation</span>
+                        </div>
+                        <div class="preview-card">
+                            <span class="preview-num">08</span>
+                            <span class="preview-title">Dashboard</span>
+                        </div>
+                        <div class="preview-card">
+                            <span class="preview-num">09</span>
+                            <span class="preview-title">Stress Testing</span>
+                        </div>
+                        <div class="preview-card">
+                            <span class="preview-num">10</span>
+                            <span class="preview-title">Advanced</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Summary -->
+                <section class="summary-panel">
+                    <h2>📋 Summary</h2>
+                    <ul>
+                        <li>Dev containers solve the "works on my machine" problem</li>
+                        <li>They package your entire development environment into Docker</li>
+                        <li>Configuration lives in your repo, so everyone gets the same setup</li>
+                        <li>The Antigravity AI Sandbox takes this further with AI tools and sub-container orchestration
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- Navigation -->
+                <nav class="module-nav">
+                    <a href="../index.html" class="nav-button prev">
+                        <span class="nav-label">← Back to</span>
+                        <span class="nav-title">Curriculum</span>
+                    </a>
+                    <a href="02-prerequisites.html" class="nav-button next">
+                        <span class="nav-label">Next Module →</span>
+                        <span class="nav-title">Prerequisites</span>
+                    </a>
+                </nav>
+            </article>
+        </main>
+
+        <!-- Footer -->
+        <footer class="lcars-footer">
+            <div class="lcars-footer-cap"></div>
+            <div class="lcars-footer-content">
+                <span>Module 01 of 10</span>
+                <span>HOLODECK Dev Container Academy</span>
+            </div>
+            <div class="lcars-footer-end">
+                <a href="02-prerequisites.html">CONTINUE →</a>
+            </div>
+        </footer>
+    </div>
+</body>
+
+</html>

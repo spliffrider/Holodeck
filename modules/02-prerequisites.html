@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 02: Prerequisites | HOLODECK</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;700&family=Orbitron:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/lcars.css">
+    <link rel="stylesheet" href="../css/module.css">
+</head>
+
+<body>
+    <div class="lcars-frame">
+        <!-- Left Sidebar -->
+        <aside class="lcars-sidebar">
+            <div class="lcars-elbow-top"></div>
+            <a href="01-intro.html" class="lcars-bar orange"></a>
+            <a href="02-prerequisites.html" class="lcars-bar gold active"></a>
+            <a href="03-basic-setup.html" class="lcars-bar beige"></a>
+            <a href="04-docker-in-docker.html" class="lcars-bar blue"></a>
+            <a href="05-ai-tools.html" class="lcars-bar purple"></a>
+            <a href="06-networking.html" class="lcars-bar pink"></a>
+            <a href="07-automation.html" class="lcars-bar orange"></a>
+            <a href="08-dashboard.html" class="lcars-bar gold"></a>
+            <a href="09-stress-testing.html" class="lcars-bar beige"></a>
+            <a href="10-advanced.html" class="lcars-bar blue"></a>
+            <div class="lcars-elbow-bottom"></div>
+        </aside>
+
+        <!-- Header -->
+        <header class="lcars-header">
+            <div class="lcars-header-cap"></div>
+            <div class="lcars-header-title">
+                <a href="../index.html" class="back-link">← HOLODECK</a>
+                <span class="module-indicator">MODULE 02</span>
+            </div>
+            <div class="lcars-header-end">
+                <span>PREREQUISITES</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="lcars-main module-content">
+            <article>
+                <!-- Module Title -->
+                <header class="module-header">
+                    <div class="module-number-large">02</div>
+                    <div class="module-title-block">
+                        <h1>Prerequisites</h1>
+                        <p class="module-subtitle">Setting up Docker, VS Code, and essential extensions before we begin
+                        </p>
+                    </div>
+                </header>
+
+                <!-- Learning Objectives -->
+                <section class="objectives-panel">
+                    <h2>🎯 Learning Objectives</h2>
+                    <ul>
+                        <li>Install Docker Desktop on your system</li>
+                        <li>Set up VS Code with the Dev Containers extension</li>
+                        <li>Verify your installation is working correctly</li>
+                        <li>Understand system requirements</li>
+                    </ul>
+                </section>
+
+                <!-- System Requirements -->
+                <section class="content-section">
+                    <h2>System Requirements</h2>
+
+                    <p>Before we begin, let's make sure your system can handle dev containers. Here's what you need:</p>
+
+                    <div class="requirements-grid">
+                        <div class="requirement-card">
+                            <div class="req-icon">💻</div>
+                            <h4>Operating System</h4>
+                            <ul>
+                                <li>Windows 10/11 (Pro, Enterprise, or Education with WSL2)</li>
+                                <li>macOS 10.15+ (Catalina or later)</li>
+                                <li>Linux (most modern distros)</li>
+                            </ul>
+                        </div>
+                        <div class="requirement-card">
+                            <div class="req-icon">🧠</div>
+                            <h4>Hardware</h4>
+                            <ul>
+                                <li>8GB RAM minimum (16GB recommended)</li>
+                                <li>20GB free disk space</li>
+                                <li>64-bit processor with virtualization</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="warning-panel">
+                        <h3>⚠️ Windows Users</h3>
+                        <p>You'll need <strong>WSL2</strong> (Windows Subsystem for Linux 2) enabled. Docker Desktop
+                            will prompt you to install it if it's not already set up. If you're on Windows Home, you can
+                            still use Docker Desktop with WSL2 backend.</p>
+                    </div>
+                </section>
+
+                <!-- Step 1: Docker Desktop -->
+                <section class="content-section">
+                    <h2>Step 1: Install Docker Desktop</h2>
+
+                    <p>Docker is the engine that runs our containers. Docker Desktop provides a nice GUI and handles all
+                        the complexity.</p>
+
+                    <div class="step-panel">
+                        <div class="step-number">1.1</div>
+                        <div class="step-content">
+                            <h4>Download Docker Desktop</h4>
+                            <p>Go to <a href="https://www.docker.com/products/docker-desktop/" target="_blank"
+                                    class="lcars-link">docker.com/products/docker-desktop</a> and download for your OS.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step-panel">
+                        <div class="step-number">1.2</div>
+                        <div class="step-content">
+                            <h4>Run the Installer</h4>
+                            <p>Follow the installation wizard. On Windows, make sure "Use WSL 2 instead of Hyper-V" is
+                                checked.</p>
+                        </div>
+                    </div>
+
+                    <div class="step-panel">
+                        <div class="step-number">1.3</div>
+                        <div class="step-content">
+                            <h4>Start Docker Desktop</h4>
+                            <p>Launch Docker Desktop. You'll see a whale icon in your system tray. Wait until it shows
+                                "Docker Desktop is running".</p>
+                        </div>
+                    </div>
+
+                    <div class="step-panel">
+                        <div class="step-number">1.4</div>
+                        <div class="step-content">
+                            <h4>Verify Installation</h4>
+                            <p>Open a terminal and run:</p>
+                            <div class="code-block">
+                                <pre>docker --version
+docker run hello-world</pre>
+                            </div>
+                            <p>You should see a welcome message from Docker.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Step 2: VS Code -->
+                <section class="content-section">
+                    <h2>Step 2: Install VS Code</h2>
+
+                    <p>VS Code is Microsoft's free code editor. It has excellent dev container support through its
+                        Remote Development extensions.</p>
+
+                    <div class="step-panel">
+                        <div class="step-number">2.1</div>
+                        <div class="step-content">
+                            <h4>Download VS Code</h4>
+                            <p>Go to <a href="https://code.visualstudio.com/" target="_blank"
+                                    class="lcars-link">code.visualstudio.com</a> and download for your OS.</p>
+                        </div>
+                    </div>
+
+                    <div class="step-panel">
+                        <div class="step-number">2.2</div>
+                        <div class="step-content">
+                            <h4>Install & Launch</h4>
+                            <p>Run the installer with default settings. Launch VS Code when complete.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Step 3: Extensions -->
+                <section class="content-section">
+                    <h2>Step 3: Install Dev Containers Extension</h2>
+
+                    <p>This is the magic extension that connects VS Code to Docker containers.</p>
+
+                    <div class="step-panel">
+                        <div class="step-number">3.1</div>
+                        <div class="step-content">
+                            <h4>Open Extensions Panel</h4>
+                            <p>In VS Code, press <kbd>Ctrl+Shift+X</kbd> (or <kbd>Cmd+Shift+X</kbd> on Mac) to open
+                                Extensions.</p>
+                        </div>
+                    </div>
+
+                    <div class="step-panel">
+                        <div class="step-number">3.2</div>
+                        <div class="step-content">
+                            <h4>Search & Install</h4>
+                            <p>Search for <strong>"Dev Containers"</strong> (by Microsoft). Click Install.</p>
+                            <div class="extension-card">
+                                <div class="ext-icon">📦</div>
+                                <div class="ext-info">
+                                    <strong>Dev Containers</strong>
+                                    <span>ms-vscode-remote.remote-containers</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tip-panel">
+                        <h3>💡 Pro Tip</h3>
+                        <p>You can also install the full <strong>Remote Development</strong> extension pack, which
+                            includes Dev Containers, SSH, and WSL support all in one.</p>
+                    </div>
+                </section>
+
+                <!-- Step 4: Verify -->
+                <section class="content-section">
+                    <h2>Step 4: Verify Everything Works</h2>
+
+                    <p>Let's make sure your setup is ready for dev containers.</p>
+
+                    <div class="checklist-panel">
+                        <h3>✅ Pre-Flight Checklist</h3>
+                        <ul class="checklist">
+                            <li>
+                                <span class="check-icon">□</span>
+                                <span>Docker Desktop is running (whale icon in system tray)</span>
+                            </li>
+                            <li>
+                                <span class="check-icon">□</span>
+                                <span><code>docker --version</code> shows a version number</span>
+                            </li>
+                            <li>
+                                <span class="check-icon">□</span>
+                                <span><code>docker run hello-world</code> completes successfully</span>
+                            </li>
+                            <li>
+                                <span class="check-icon">□</span>
+                                <span>VS Code is installed and launches</span>
+                            </li>
+                            <li>
+                                <span class="check-icon">□</span>
+                                <span>Dev Containers extension is installed (green in Extensions list)</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="command-palette-tip">
+                        <h4>Quick Test</h4>
+                        <p>In VS Code, press <kbd>F1</kbd> and type <strong>"Dev Containers: Try"</strong>. You should
+                            see sample dev container options. This confirms the extension is working.</p>
+                    </div>
+                </section>
+
+                <!-- Troubleshooting -->
+                <section class="content-section">
+                    <h2>Troubleshooting Common Issues</h2>
+
+                    <div class="troubleshoot-card">
+                        <h4>🔴 "Docker daemon is not running"</h4>
+                        <p>Make sure Docker Desktop is fully started. Look for the whale icon in your system tray. If
+                            it's animating, Docker is still starting up.</p>
+                    </div>
+
+                    <div class="troubleshoot-card">
+                        <h4>🔴 WSL2 Installation Failed (Windows)</h4>
+                        <p>Run PowerShell as Administrator and execute:</p>
+                        <div class="code-block">
+                            <pre>wsl --install</pre>
+                        </div>
+                        <p>Restart your computer and try Docker Desktop again.</p>
+                    </div>
+
+                    <div class="troubleshoot-card">
+                        <h4>🔴 "Permission denied" on Linux</h4>
+                        <p>Add your user to the docker group:</p>
+                        <div class="code-block">
+                            <pre>sudo usermod -aG docker $USER
+# Log out and back in for changes to take effect</pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Summary -->
+                <section class="summary-panel">
+                    <h2>📋 Summary</h2>
+                    <ul>
+                        <li>Docker Desktop provides the container runtime</li>
+                        <li>VS Code with Dev Containers extension connects to containers</li>
+                        <li>WSL2 is required on Windows for best performance</li>
+                        <li>Verify with <code>docker run hello-world</code> before proceeding</li>
+                    </ul>
+                </section>
+
+                <!-- Navigation -->
+                <nav class="module-nav">
+                    <a href="01-intro.html" class="nav-button prev">
+                        <span class="nav-label">← Previous</span>
+                        <span class="nav-title">Introduction</span>
+                    </a>
+                    <a href="03-basic-setup.html" class="nav-button next">
+                        <span class="nav-label">Next Module →</span>
+                        <span class="nav-title">Basic Setup</span>
+                    </a>
+                </nav>
+            </article>
+        </main>
+
+        <!-- Footer -->
+        <footer class="lcars-footer">
+            <div class="lcars-footer-cap"></div>
+            <div class="lcars-footer-content">
+                <span>Module 02 of 10</span>
+                <span>HOLODECK Dev Container Academy</span>
+            </div>
+            <div class="lcars-footer-end">
+                <a href="03-basic-setup.html">CONTINUE →</a>
+            </div>
+        </footer>
+    </div>
+</body>
+
+</html>

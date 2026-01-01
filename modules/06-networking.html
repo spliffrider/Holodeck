@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 06: Networking | HOLODECK</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;700&family=Orbitron:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/lcars.css">
+    <link rel="stylesheet" href="../css/module.css">
+</head>
+
+<body>
+    <div class="lcars-frame">
+        <!-- Left Sidebar -->
+        <aside class="lcars-sidebar">
+            <div class="lcars-elbow-top"></div>
+            <a href="01-intro.html" class="lcars-bar orange"></a>
+            <a href="02-prerequisites.html" class="lcars-bar gold"></a>
+            <a href="03-basic-setup.html" class="lcars-bar beige"></a>
+            <a href="04-docker-in-docker.html" class="lcars-bar blue"></a>
+            <a href="05-ai-tools.html" class="lcars-bar purple"></a>
+            <a href="06-networking.html" class="lcars-bar pink active"></a>
+            <a href="07-automation.html" class="lcars-bar orange"></a>
+            <a href="08-dashboard.html" class="lcars-bar gold"></a>
+            <a href="09-stress-testing.html" class="lcars-bar beige"></a>
+            <a href="10-advanced.html" class="lcars-bar blue"></a>
+            <div class="lcars-elbow-bottom"></div>
+        </aside>
+
+        <!-- Header -->
+        <header class="lcars-header">
+            <div class="lcars-header-cap"></div>
+            <div class="lcars-header-title">
+                <a href="../index.html" class="back-link">← HOLODECK</a>
+                <span class="module-indicator">MODULE 06</span>
+            </div>
+            <div class="lcars-header-end">
+                <span>NETWORKING</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="lcars-main module-content">
+            <article>
+                <!-- Module Title -->
+                <header class="module-header">
+                    <div class="module-number-large">06</div>
+                    <div class="module-title-block">
+                        <h1>Networking & Persistence</h1>
+                        <p class="module-subtitle">Container communication and writing files to the host</p>
+                    </div>
+                </header>
+
+                <!-- Learning Objectives -->
+                <section class="objectives-panel">
+                    <h2>🎯 Learning Objectives</h2>
+                    <ul>
+                        <li>Understand Docker networking between containers</li>
+                        <li>Mount host volumes for file persistence</li>
+                        <li>Pass the host project path to sub-containers</li>
+                        <li>Enable sub-containers to write back to the host</li>
+                    </ul>
+                </section>
+
+                <!-- The Problem -->
+                <section class="content-section">
+                    <h2>The Challenge</h2>
+
+                    <p>When you spawn a sub-container from your dev container, you face two problems:</p>
+
+                    <ul class="feature-list">
+                        <li><strong>Networking:</strong> How do containers talk to each other?</li>
+                        <li><strong>Persistence:</strong> How do files survive container restarts?</li>
+                    </ul>
+
+                    <p>Let's solve both.</p>
+                </section>
+
+                <!-- Docker Networks -->
+                <section class="content-section">
+                    <h2>Step 1: Docker Networks</h2>
+
+                    <p>Containers on the same Docker network can communicate by name:</p>
+
+                    <div class="code-block large">
+                        <pre># Create a shared network (do once, persists on host)
+docker network create antigravity-net
+
+# Run containers on the same network
+docker run -d --name redis --network antigravity-net redis:alpine
+docker run -d --name postgres --network antigravity-net postgres:15
+
+# Now containers can reach each other by name!
+# redis:6379, postgres:5432</pre>
+                    </div>
+
+                    <div class="definition-panel">
+                        <h3>How DNS Works</h3>
+                        <p>Docker provides automatic DNS resolution within networks. If a container named
+                            <code>redis</code> is on <code>antigravity-net</code>, any other container on that network
+                            can reach it at <code>redis:6379</code>.</p>
+                    </div>
+
+                    <h4>Add Your Dev Container to the Network</h4>
+                    <p>Update <code>devcontainer.json</code>:</p>
+
+                    <div class="code-block">
+                        <pre>{
+    "runArgs": [
+        "--network", "antigravity-net",
+        "--group-add", "docker"
+    ],
+    
+    // Create network before container starts
+    "initializeCommand": "docker network create antigravity-net 2>/dev/null || true"
+}</pre>
+                    </div>
+                </section>
+
+                <!-- Volume Mounts -->
+                <section class="content-section">
+                    <h2>Step 2: Host Volume Mounts</h2>
+
+                    <p>Files created inside containers disappear when the container stops. To persist files, mount a
+                        host directory:</p>
+
+                    <div class="code-block large">
+                        <pre># Run a container with a volume mount
+docker run --rm \
+    -v /host/path/exports:/app/output \
+    my-worker-image
+
+# Files written to /app/output appear in /host/path/exports on the host</pre>
+                    </div>
+
+                    <div class="warning-panel">
+                        <h3>⚠️ The Path Problem</h3>
+                        <p>Here's the tricky part: when you run <code>docker</code> from inside your dev container,
+                            you're talking to the <em>host's</em> Docker daemon. Volume paths must be <strong>host
+                                paths</strong>, not container paths!</p>
+                    </div>
+                </section>
+
+                <!-- HOST_PROJECT_PATH -->
+                <section class="content-section">
+                    <h2>Step 3: The HOST_PROJECT_PATH Trick</h2>
+
+                    <p>The solution is to pass your host project path as an environment variable:</p>
+
+                    <h4>📄 devcontainer.json</h4>
+                    <div class="code-block large">
+                        <pre>{
+    "containerEnv": {
+        // Pass the host path into the container
+        "HOST_PROJECT_PATH": "${localWorkspaceFolder}"
+    }
+}</pre>
+                    </div>
+
+                    <p>Now inside your dev container, you have access to the host path:</p>
+
+                    <div class="code-block large">
+                        <pre># Inside dev container
+echo $HOST_PROJECT_PATH
+# Output: C:\Users\you\projects\antigravity (or /home/you/... on Linux)
+
+# Spawn a sub-container that writes to host
+docker run --rm \
+    -v "${HOST_PROJECT_PATH}/exports:/app/output" \
+    alpine sh -c 'echo "Hello from sub-container" > /app/output/test.txt'
+
+# Check the file on host - it persists!
+cat exports/test.txt
+# Hello from sub-container</pre>
+                    </div>
+
+                    <div class="tip-panel">
+                        <h3>💡 Windows Path Conversion</h3>
+                        <p>On Windows, Docker Desktop automatically converts paths like <code>C:\path</code> to
+                            <code>/c/path</code>. The <code>${localWorkspaceFolder}</code> variable handles this for
+                            you.</p>
+                    </div>
+                </section>
+
+                <!-- Architecture -->
+                <section class="content-section">
+                    <h2>How It All Connects</h2>
+
+                    <div class="diagram-container">
+                        <pre class="lcars-diagram">
+┌─────────────────────────────────────────────────────────────────────┐
+│  HOST (Windows/Mac/Linux)                                          │
+│                                                                     │
+│   C:\antigravity\                                                   │
+│   ├── src/                                                          │
+│   ├── exports/  ←──────────────────────────────────────────────┐    │
+│   │   └── output.txt (persisted!)                              │    │
+│   └── .devcontainer/                                           │    │
+│                                                                │    │
+│   ┌── Docker ──────────────────────────────────────────────┐   │    │
+│   │                                                        │   │    │
+│   │   ← antigravity-net ─────────────────────────────────→ │   │    │
+│   │                                                        │   │    │
+│   │   ┌── Dev Container ─────────────────────────────────┐ │   │    │
+│   │   │                                                  │ │   │    │
+│   │   │  $HOST_PROJECT_PATH = "C:\antigravity"           │ │   │    │
+│   │   │                                                  │ │   │    │
+│   │   │  docker run -v "$HOST_PROJECT_PATH/exports:..."  │ │   │    │
+│   │   │        │                                         │ │   │    │
+│   │   └────────│─────────────────────────────────────────┘ │   │    │
+│   │            │                                           │   │    │
+│   │            ▼                                           │   │    │
+│   │   ┌── Sub-Container ───┐                               │   │    │
+│   │   │                    │                               │   │    │
+│   │   │  Writes to         │───────────────────────────────│───┘    │
+│   │   │  /app/output/      │   (mounted to host exports/)  │        │
+│   │   │                    │                               │        │
+│   │   └────────────────────┘                               │        │
+│   │                                                        │        │
+│   └────────────────────────────────────────────────────────┘        │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+                        </pre>
+                    </div>
+                </section>
+
+                <!-- Complete Example -->
+                <section class="content-section">
+                    <h2>Complete Configuration</h2>
+
+                    <h4>📄 .devcontainer/devcontainer.json</h4>
+                    <div class="code-block large">
+                        <pre>{
+    "name": "AI Sandbox",
+    "build": { "dockerfile": "Dockerfile" },
+    
+    // Docker socket for spawning containers
+    "mounts": [
+        "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"
+    ],
+    
+    // Features
+    "features": {
+        "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+    },
+    
+    // Network and environment
+    "runArgs": ["--network", "antigravity-net", "--group-add", "docker"],
+    "containerEnv": {
+        "HOST_PROJECT_PATH": "${localWorkspaceFolder}"
+    },
+    
+    // Create network before startup
+    "initializeCommand": "docker network create antigravity-net 2>/dev/null || true",
+    
+    // Post-create setup
+    "postCreateCommand": "bash .devcontainer/setup.sh"
+}</pre>
+                    </div>
+                </section>
+
+                <!-- Summary -->
+                <section class="summary-panel">
+                    <h2>📋 Summary</h2>
+                    <ul>
+                        <li>Use a shared Docker network for container-to-container communication</li>
+                        <li>Containers on the same network can reach each other by name</li>
+                        <li>Mount host volumes for file persistence</li>
+                        <li>Use <code>HOST_PROJECT_PATH</code> to access host paths from dev container</li>
+                        <li>Sub-containers can write to host directories with proper volume mounts</li>
+                    </ul>
+                </section>
+
+                <!-- Navigation -->
+                <nav class="module-nav">
+                    <a href="05-ai-tools.html" class="nav-button prev">
+                        <span class="nav-label">← Previous</span>
+                        <span class="nav-title">AI Tools</span>
+                    </a>
+                    <a href="07-automation.html" class="nav-button next">
+                        <span class="nav-label">Next Module →</span>
+                        <span class="nav-title">Automation</span>
+                    </a>
+                </nav>
+            </article>
+        </main>
+
+        <!-- Footer -->
+        <footer class="lcars-footer">
+            <div class="lcars-footer-cap"></div>
+            <div class="lcars-footer-content">
+                <span>Module 06 of 10</span>
+                <span>HOLODECK Dev Container Academy</span>
+            </div>
+            <div class="lcars-footer-end">
+                <a href="07-automation.html">CONTINUE →</a>
+            </div>
+        </footer>
+    </div>
+</body>
+
+</html>

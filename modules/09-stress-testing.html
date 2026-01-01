@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 09: Stress Testing | HOLODECK</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;700&family=Orbitron:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/lcars.css">
+    <link rel="stylesheet" href="../css/module.css">
+</head>
+
+<body>
+    <div class="lcars-frame">
+        <aside class="lcars-sidebar">
+            <div class="lcars-elbow-top"></div>
+            <a href="01-intro.html" class="lcars-bar orange"></a>
+            <a href="02-prerequisites.html" class="lcars-bar gold"></a>
+            <a href="03-basic-setup.html" class="lcars-bar beige"></a>
+            <a href="04-docker-in-docker.html" class="lcars-bar blue"></a>
+            <a href="05-ai-tools.html" class="lcars-bar purple"></a>
+            <a href="06-networking.html" class="lcars-bar pink"></a>
+            <a href="07-automation.html" class="lcars-bar orange"></a>
+            <a href="08-dashboard.html" class="lcars-bar gold"></a>
+            <a href="09-stress-testing.html" class="lcars-bar beige active"></a>
+            <a href="10-advanced.html" class="lcars-bar blue"></a>
+            <div class="lcars-elbow-bottom"></div>
+        </aside>
+
+        <header class="lcars-header">
+            <div class="lcars-header-cap"></div>
+            <div class="lcars-header-title">
+                <a href="../index.html" class="back-link">← HOLODECK</a>
+                <span class="module-indicator">MODULE 09</span>
+            </div>
+            <div class="lcars-header-end"><span>STRESS TESTING</span></div>
+        </header>
+
+        <main class="lcars-main module-content">
+            <article>
+                <header class="module-header">
+                    <div class="module-number-large">09</div>
+                    <div class="module-title-block">
+                        <h1>Operation Full Throttle</h1>
+                        <p class="module-subtitle">Pushing your system to 80% capacity with worker swarms</p>
+                    </div>
+                </header>
+
+                <section class="objectives-panel">
+                    <h2>🎯 Mission Objectives</h2>
+                    <ul>
+                        <li>Create CPU and memory intensive worker containers</li>
+                        <li>Launch a coordinated stress test</li>
+                        <li>Monitor resource usage via dashboard</li>
+                        <li>Safely terminate and cleanup</li>
+                    </ul>
+                </section>
+
+                <section class="content-section">
+                    <h2>Mission Brief</h2>
+
+                    <div class="mission-panel">
+                        <div class="mission-header">🔥 OPERATION FULL THROTTLE</div>
+                        <div class="mission-details">
+                            <p><strong>Objective:</strong> Stress test system by launching 12 "Inferno" worker
+                                containers</p>
+                            <p><strong>Target:</strong> 80% CPU and RAM utilization</p>
+                            <p><strong>Duration:</strong> 60 seconds sustained load</p>
+                            <p><strong>Monitoring:</strong> LCARS Dashboard + Task Manager</p>
+                        </div>
+                    </div>
+
+                    <div class="warning-panel">
+                        <h3>⚠️ Warning</h3>
+                        <p>This test will significantly increase CPU and RAM usage. Save any important work before
+                            proceeding. Your fans will spin up!</p>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>Step 1: The Inferno Worker</h2>
+
+                    <p>Create a worker script that burns CPU cycles:</p>
+
+                    <h4>📄 inferno-worker.js</h4>
+                    <div class="code-block large">
+                        <pre>// CPU-intensive worker that runs for a specified duration
+const DURATION_MS = parseInt(process.env.DURATION_MS || '60000');
+const WORKER_ID = process.env.WORKER_ID || 'unknown';
+const MEMORY_MB = parseInt(process.env.MEMORY_MB || '256');
+
+console.log(`🔥 Inferno Worker ${WORKER_ID} igniting...`);
+console.log(`   Duration: ${DURATION_MS}ms`);
+console.log(`   Memory: ${MEMORY_MB}MB`);
+
+// Allocate memory
+const memoryHog = [];
+const chunkSize = 1024 * 1024; // 1MB chunks
+for (let i = 0; i < MEMORY_MB; i++) {
+    memoryHog.push(Buffer.alloc(chunkSize, 'X'));
+}
+
+// Burn CPU until timeout
+const startTime = Date.now();
+let iterations = 0;
+
+while (Date.now() - startTime < DURATION_MS) {
+    // CPU-intensive calculation
+    for (let i = 0; i < 1000000; i++) {
+        Math.sqrt(Math.random() * iterations);
+    }
+    iterations++;
+}
+
+console.log(`🧊 Worker ${WORKER_ID} cooling down. Iterations: ${iterations}`);</pre>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>Step 2: Launch Sequence</h2>
+
+                    <div class="code-block large">
+                        <pre>#!/bin/bash
+# full-throttle.sh - Launch the stress test
+
+echo "🔥 OPERATION FULL THROTTLE INITIATED"
+echo "==================================="
+echo ""
+
+WORKERS=12
+DURATION=60000
+MEMORY=256
+
+echo "Deploying $WORKERS Inferno workers..."
+echo "Duration: ${DURATION}ms | Memory per worker: ${MEMORY}MB"
+echo ""
+
+for i in $(seq 1 $WORKERS); do
+    docker run -d --rm \
+        --name "inferno-$i" \
+        --network antigravity-net \
+        -e WORKER_ID="$i" \
+        -e DURATION_MS="$DURATION" \
+        -e MEMORY_MB="$MEMORY" \
+        node:22-alpine \
+        node -e "$(cat inferno-worker.js)"
+    echo "🔥 Launched inferno-$i"
+done
+
+echo ""
+echo "⚡ All workers deployed!"
+echo "📊 Monitor at: http://localhost:3333"
+echo ""
+echo "Workers will auto-terminate in ${DURATION}ms"</pre>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>Step 3: Monitor & Observe</h2>
+
+                    <p>While the test runs:</p>
+
+                    <ol>
+                        <li>Open the LCARS Dashboard (<code>http://localhost:3333</code>)</li>
+                        <li>Watch containers appear and show "Running" status</li>
+                        <li>Open Task Manager (Windows) or <code>htop</code> (Linux) to see CPU usage</li>
+                        <li>Listen to your fans spin up 🌀</li>
+                    </ol>
+
+                    <div class="tip-panel">
+                        <h3>💡 Expected Results</h3>
+                        <p>With 12 workers × 256MB = ~3GB RAM usage<br>
+                            CPU should hit 70-100% across available cores<br>
+                            Dashboard shows 12 active vessels</p>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>Step 4: Emergency Stop</h2>
+
+                    <p>If things get too hot, abort the mission:</p>
+
+                    <div class="code-block">
+                        <pre># Stop all inferno workers immediately
+docker stop $(docker ps -q --filter "name=inferno")
+
+# Or use the nuke alias
+docker-nuke</pre>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>Step 5: Cleanup & Debrief</h2>
+
+                    <p>After the test completes (or you abort):</p>
+
+                    <div class="code-block">
+                        <pre># Verify all workers stopped
+docker-workers
+# Should show nothing
+
+# Check for any stragglers
+docker-status
+
+# Full cleanup if needed
+docker-cleanup</pre>
+                    </div>
+                </section>
+
+                <section class="summary-panel">
+                    <h2>📋 Mission Debrief</h2>
+                    <ul>
+                        <li>Inferno workers consume CPU and RAM intentionally</li>
+                        <li>12 workers × 256MB = significant system load</li>
+                        <li>Workers auto-terminate after duration</li>
+                        <li>Dashboard provides real-time fleet monitoring</li>
+                        <li><code>docker-nuke</code> is your emergency stop</li>
+                    </ul>
+                </section>
+
+                <nav class="module-nav">
+                    <a href="08-dashboard.html" class="nav-button prev">
+                        <span class="nav-label">← Previous</span>
+                        <span class="nav-title">Dashboard</span>
+                    </a>
+                    <a href="10-advanced.html" class="nav-button next">
+                        <span class="nav-label">Next Module →</span>
+                        <span class="nav-title">Advanced</span>
+                    </a>
+                </nav>
+            </article>
+        </main>
+
+        <footer class="lcars-footer">
+            <div class="lcars-footer-cap"></div>
+            <div class="lcars-footer-content">
+                <span>Module 09 of 10</span>
+                <span>HOLODECK Dev Container Academy</span>
+            </div>
+            <div class="lcars-footer-end"><a href="10-advanced.html">CONTINUE →</a></div>
+        </footer>
+    </div>
+</body>
+
+</html>

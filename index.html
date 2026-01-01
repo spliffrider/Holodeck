@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOLODECK | Dev Container Academy</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;700&family=Orbitron:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/lcars.css">
+</head>
+
+<body>
+    <div class="lcars-frame">
+        <!-- Left Sidebar -->
+        <aside class="lcars-sidebar">
+            <div class="lcars-elbow-top"></div>
+            <div class="lcars-bar orange"></div>
+            <div class="lcars-bar gold"></div>
+            <div class="lcars-bar blue"></div>
+            <div class="lcars-bar pink"></div>
+            <div class="lcars-bar orange"></div>
+            <div class="lcars-bar beige"></div>
+            <div class="lcars-elbow-bottom"></div>
+        </aside>
+
+        <!-- Header -->
+        <header class="lcars-header">
+            <div class="lcars-header-cap"></div>
+            <div class="lcars-header-title">
+                <span class="title-text">⟨ HOLODECK ⟩</span>
+                <span class="subtitle">Dev Container Academy</span>
+            </div>
+            <div class="lcars-header-end">
+                <span class="stardate">STARDATE <span id="stardate">--</span></span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="lcars-main">
+            <!-- Hero Section -->
+            <section class="hero">
+                <div class="hero-image">
+                    <img src="assets/images/hero.png" alt="LCARS Control Interface">
+                </div>
+                <h1>Master the Art of Dev Containers</h1>
+                <p class="hero-subtitle">
+                    Learn to build an AI-powered development sandbox with Docker,
+                    sub-container orchestration, and real-time monitoring.
+                </p>
+                <div class="hero-cta">
+                    <a href="modules/01-intro.html" class="lcars-button orange large">BEGIN TRAINING</a>
+                    <a href="#modules" class="lcars-button beige large">VIEW CURRICULUM</a>
+                </div>
+            </section>
+
+            <!-- Stats Section -->
+            <section class="stats-row">
+                <div class="stat-panel">
+                    <div class="stat-value">10</div>
+                    <div class="stat-label">Training Modules</div>
+                </div>
+                <div class="stat-panel active">
+                    <div class="stat-value">∞</div>
+                    <div class="stat-label">Containers</div>
+                </div>
+                <div class="stat-panel network">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">Sandbox</div>
+                </div>
+                <div class="stat-panel">
+                    <div class="stat-value">🖖</div>
+                    <div class="stat-label">Live Long</div>
+                </div>
+            </section>
+
+            <!-- Captain's Log Section -->
+            <section class="captains-log-section">
+                <div class="section-header">
+                    <span class="section-title">📖 Captain's Log</span>
+                </div>
+
+                <div class="log-entries">
+                    <article class="log-entry">
+                        <div class="log-header">
+                            <span class="log-stardate">Stardate 26001.8</span>
+                            <span class="log-title">First Contact: The Holodeck Lives</span>
+                        </div>
+                        <p class="log-content">
+                            After weeks of development, the Holodeck training program is finally online.
+                            The LCARS interface renders beautifully, and our first cadets are beginning their journey
+                            into the world of dev containers. Today marks a new chapter in our mission to democratize
+                            containerized development environments.
+                        </p>
+                    </article>
+
+                    <article class="log-entry">
+                        <div class="log-header">
+                            <span class="log-stardate">Stardate 25365.5</span>
+                            <span class="log-title">Operation Full Throttle: Success</span>
+                        </div>
+                        <p class="log-content">
+                            We pushed the USS RIDERBAK to 80% capacity today. 12 Inferno workers running in parallel,
+                            each burning CPU and memory. The fans screamed, but the ship held. The LCARS dashboard
+                            displayed all vessels in real-time. A magnificent sight.
+                        </p>
+                    </article>
+
+                    <article class="log-entry">
+                        <div class="log-header">
+                            <span class="log-stardate">Stardate 25364.2</span>
+                            <span class="log-title">Dashboard Operational</span>
+                        </div>
+                        <p class="log-content">
+                            The LCARS container monitoring dashboard is now fully operational. Real-time fleet status,
+                            auto-refresh every 3 seconds, and the ability to decommission inactive vessels with a
+                            single click. Starfleet Command would be proud.
+                        </p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Modules Section -->
+            <section id="modules" class="modules-section">
+                <div class="section-header">
+                    <span class="section-title">Training Curriculum</span>
+                </div>
+
+                <div class="module-grid">
+                    <a href="modules/01-intro.html" class="module-card">
+                        <div class="module-number">01</div>
+                        <div class="module-content">
+                            <h3>Introduction</h3>
+                            <p>What are dev containers and why use them?</p>
+                        </div>
+                    </a>
+
+                    <a href="modules/02-prerequisites.html" class="module-card">
+                        <div class="module-number">02</div>
+                        <div class="module-content">
+                            <h3>Prerequisites</h3>
+                            <p>Docker, VS Code, and essential extensions</p>
+                        </div>
+                    </a>
+
+                    <a href="modules/03-basic-setup.html" class="module-card">
+                        <div class="module-number">03</div>
+                        <div class="module-content">
+                            <h3>Basic Setup</h3>
+                            <p>Your first devcontainer.json and Dockerfile</p>
+                        </div>
+                    </a>
+
+                    <a href="modules/04-docker-in-docker.html" class="module-card">
+                        <div class="module-number">04</div>
+                        <div class="module-content">
+                            <h3>Docker-in-Docker</h3>
+                            <p>Spawn containers from within containers</p>
+                        </div>
+                    </a>
+
+                    <a href="modules/05-ai-tools.html" class="module-card">
+                        <div class="module-number">05</div>
+                        <div class="module-content">
+                            <h3>AI Tools</h3>
+                            <p>Integrate Gemini CLI and Claude</p>
+                        </div>
+                    </a>
+
+                    <a href="modules/06-networking.html" class="module-card">
+                        <div class="module-number">06</div>
+                        <div class="module-content">
+                            <h3>Networking</h3>
+                            <p>Sub-containers and host persistence</p>
+                        </div>
+                    </a>
+
+                    <a href="modules/07-automation.html" class="module-card">
+                        <div class="module-number">07</div>
+                        <div class="module-content">
+                            <h3>Automation</h3>
+                            <p>Health checks, aliases, and shortcuts</p>
+                        </div>
+                    </a>
+
+                    <a href="modules/08-dashboard.html" class="module-card">
+                        <div class="module-number">08</div>
+                        <div class="module-content">
+                            <h3>The Dashboard</h3>
+                            <p>Build an LCARS monitoring interface</p>
+                        </div>
+                    </a>
+
+                    <a href="modules/09-stress-testing.html" class="module-card">
+                        <div class="module-number">09</div>
+                        <div class="module-content">
+                            <h3>Stress Testing</h3>
+                            <p>Operation Full Throttle</p>
+                        </div>
+                    </a>
+
+                    <a href="modules/10-advanced.html" class="module-card">
+                        <div class="module-number">10</div>
+                        <div class="module-content">
+                            <h3>Advanced</h3>
+                            <p>Orchestration and fractal agents</p>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- What You'll Build Section -->
+            <section class="showcase-section">
+                <div class="section-header">
+                    <span class="section-title">What You'll Build</span>
+                </div>
+
+                <div class="showcase-image">
+                    <img src="assets/images/starship.png" alt="Starship with Container Fleet">
+                </div>
+
+                <div class="showcase-grid">
+                    <div class="showcase-card">
+                        <div class="showcase-icon">🐳</div>
+                        <h3>AI Sandbox</h3>
+                        <p>A fully configured development container with Docker access and AI tools pre-installed.</p>
+                    </div>
+                    <div class="showcase-card">
+                        <div class="showcase-icon">🖥️</div>
+                        <h3>Fleet Dashboard</h3>
+                        <p>Real-time monitoring of all your containers with the LCARS interface.</p>
+                    </div>
+                    <div class="showcase-card">
+                        <div class="showcase-icon">🔥</div>
+                        <h3>Worker Swarm</h3>
+                        <p>Launch parallel workers for stress testing and distributed tasks.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="lcars-footer">
+            <div class="lcars-footer-cap"></div>
+            <div class="lcars-footer-content">
+                <span>USS ANTIGRAVITY NCC-2025</span>
+                <span>Created with 🖖 in the Antigravity AI Sandbox</span>
+            </div>
+            <div class="lcars-footer-end">
+                <a href="modules/01-intro.html">ENGAGE</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Calculate Stardate
+        function updateStardate() {
+            const now = new Date();
+            const start = new Date(now.getFullYear(), 0, 0);
+            const diff = now - start;
+            const day = Math.floor(diff / 86400000);
+            const stardate = (now.getFullYear() - 2000) * 1000 + day + (now.getHours() / 24);
+            document.getElementById('stardate').textContent = stardate.toFixed(1);
+        }
+        updateStardate();
+    </script>
+</body>
+
+</html>

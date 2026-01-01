@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 08: The Dashboard | HOLODECK</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;700&family=Orbitron:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/lcars.css">
+    <link rel="stylesheet" href="../css/module.css">
+</head>
+
+<body>
+    <div class="lcars-frame">
+        <aside class="lcars-sidebar">
+            <div class="lcars-elbow-top"></div>
+            <a href="01-intro.html" class="lcars-bar orange"></a>
+            <a href="02-prerequisites.html" class="lcars-bar gold"></a>
+            <a href="03-basic-setup.html" class="lcars-bar beige"></a>
+            <a href="04-docker-in-docker.html" class="lcars-bar blue"></a>
+            <a href="05-ai-tools.html" class="lcars-bar purple"></a>
+            <a href="06-networking.html" class="lcars-bar pink"></a>
+            <a href="07-automation.html" class="lcars-bar orange"></a>
+            <a href="08-dashboard.html" class="lcars-bar gold active"></a>
+            <a href="09-stress-testing.html" class="lcars-bar beige"></a>
+            <a href="10-advanced.html" class="lcars-bar blue"></a>
+            <div class="lcars-elbow-bottom"></div>
+        </aside>
+
+        <header class="lcars-header">
+            <div class="lcars-header-cap"></div>
+            <div class="lcars-header-title">
+                <a href="../index.html" class="back-link">← HOLODECK</a>
+                <span class="module-indicator">MODULE 08</span>
+            </div>
+            <div class="lcars-header-end"><span>DASHBOARD</span></div>
+        </header>
+
+        <main class="lcars-main module-content">
+            <article>
+                <header class="module-header">
+                    <div class="module-number-large">08</div>
+                    <div class="module-title-block">
+                        <h1>The LCARS Dashboard</h1>
+                        <p class="module-subtitle">Building a real-time container monitoring interface</p>
+                    </div>
+                </header>
+
+                <section class="objectives-panel">
+                    <h2>🎯 Learning Objectives</h2>
+                    <ul>
+                        <li>Create a Node.js server that queries Docker</li>
+                        <li>Build an LCARS-themed HTML dashboard</li>
+                        <li>Implement real-time auto-refresh</li>
+                        <li>Add container management actions</li>
+                    </ul>
+                </section>
+
+                <section class="content-section">
+                    <h2>Architecture Overview</h2>
+                    <p>The dashboard consists of two files:</p>
+
+                    <ul class="feature-list">
+                        <li><strong>dashboard-server.js</strong> — Node.js server with Docker API endpoint</li>
+                        <li><strong>dashboard.html</strong> — LCARS-themed frontend with auto-refresh</li>
+                    </ul>
+
+                    <div class="diagram-container">
+                        <pre class="lcars-diagram">
+┌─────────────────────────────────────────────────────┐
+│  Browser                                            │
+│  ┌─────────────────────────────────────────────┐    │
+│  │  dashboard.html                             │    │
+│  │  • Fetches /api/containers every 3s         │    │
+│  │  • Renders container cards                  │    │
+│  │  • LCARS styling                            │    │
+│  └──────────────────────┬──────────────────────┘    │
+│                         │                           │
+│                         ▼                           │
+│  ┌─────────────────────────────────────────────┐    │
+│  │  dashboard-server.js (port 3333)            │    │
+│  │  • GET /api/containers → docker ps          │    │
+│  │  • DELETE /api/containers/:id → docker rm   │    │
+│  └──────────────────────┬──────────────────────┘    │
+│                         │                           │
+│                         ▼                           │
+│  ┌─────────────────────────────────────────────┐    │
+│  │  Docker Socket (/var/run/docker.sock)       │    │
+│  └─────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────┘
+                        </pre>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>Step 1: The Server</h2>
+
+                    <h4>📄 .devcontainer/dashboard-server.js</h4>
+                    <div class="code-block large">
+                        <pre>const http = require('http');
+const { execSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+
+const PORT = 3333;
+
+function getContainers() {
+    try {
+        const output = execSync(
+            'docker ps -a --format "{{json .}}"',
+            { encoding: 'utf-8' }
+        );
+        return output.trim().split('\n')
+            .filter(line => line)
+            .map(line => JSON.parse(line));
+    } catch (error) {
+        return [];
+    }
+}
+
+const server = http.createServer((req, res) => {
+    // CORS headers
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, DELETE');
+    
+    if (req.url === '/api/containers') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(getContainers()));
+    } else if (req.url === '/') {
+        // Serve dashboard.html
+        const html = fs.readFileSync(
+            path.join(__dirname, 'dashboard.html'),
+            'utf-8'
+        );
+        res.writeHead(200, { 'Content-Type': 'text/html' });
+        res.end(html);
+    } else {
+        res.writeHead(404);
+        res.end('Not found');
+    }
+});
+
+server.listen(PORT, () => {
+    console.log(`🖖 LCARS Dashboard: http://localhost:${PORT}`);
+});</pre>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>Step 2: The Frontend</h2>
+
+                    <p>Create an LCARS-themed dashboard with auto-refresh:</p>
+
+                    <h4>Key Features</h4>
+                    <ul class="feature-list">
+                        <li>Real-time container count (Active/Inactive)</li>
+                        <li>Container cards with name, status, image, ports</li>
+                        <li>Color-coded status (green=running, red=stopped)</li>
+                        <li>Auto-refresh every 3 seconds</li>
+                        <li>Stardate calculator</li>
+                        <li>Container cleanup actions</li>
+                    </ul>
+
+                    <div class="tip-panel">
+                        <h3>💡 LCARS Colors</h3>
+                        <p>Authentic Star Trek LCARS uses these colors:</p>
+                        <div class="color-palette">
+                            <span class="color-swatch" style="background:#ff9900">Orange #ff9900</span>
+                            <span class="color-swatch" style="background:#ffcc00">Gold #ffcc00</span>
+                            <span class="color-swatch" style="background:#cc99cc">Purple #cc99cc</span>
+                            <span class="color-swatch" style="background:#9999ff">Blue #9999ff</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>Step 3: Launch the Dashboard</h2>
+
+                    <div class="code-block">
+                        <pre># Start the dashboard server
+node .devcontainer/dashboard-server.js
+
+# Or use the alias
+dashboard
+
+# Open in browser
+# http://localhost:3333</pre>
+                    </div>
+
+                    <p>The dashboard will show all containers and update in real-time as you spawn or stop them.</p>
+                </section>
+
+                <section class="content-section">
+                    <h2>Dashboard in Action</h2>
+
+                    <p>When containers are running, you'll see:</p>
+
+                    <div class="dashboard-preview">
+                        <div class="preview-header">
+                            <span class="preview-title">⟨ FLEET STATUS ⟩</span>
+                            <span class="preview-stardate">STARDATE 26001.8</span>
+                        </div>
+                        <div class="preview-stats">
+                            <div class="preview-stat active">
+                                <div class="stat-num">5</div>
+                                <div class="stat-lbl">ACTIVE</div>
+                            </div>
+                            <div class="preview-stat inactive">
+                                <div class="stat-num">2</div>
+                                <div class="stat-lbl">INACTIVE</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="summary-panel">
+                    <h2>📋 Summary</h2>
+                    <ul>
+                        <li>The server uses <code>docker ps</code> to get container data</li>
+                        <li>Frontend fetches API every 3 seconds for real-time updates</li>
+                        <li>LCARS styling creates an authentic Star Trek feel</li>
+                        <li>Access at <code>http://localhost:3333</code></li>
+                    </ul>
+                </section>
+
+                <nav class="module-nav">
+                    <a href="07-automation.html" class="nav-button prev">
+                        <span class="nav-label">← Previous</span>
+                        <span class="nav-title">Automation</span>
+                    </a>
+                    <a href="09-stress-testing.html" class="nav-button next">
+                        <span class="nav-label">Next Module →</span>
+                        <span class="nav-title">Stress Testing</span>
+                    </a>
+                </nav>
+            </article>
+        </main>
+
+        <footer class="lcars-footer">
+            <div class="lcars-footer-cap"></div>
+            <div class="lcars-footer-content">
+                <span>Module 08 of 10</span>
+                <span>HOLODECK Dev Container Academy</span>
+            </div>
+            <div class="lcars-footer-end"><a href="09-stress-testing.html">CONTINUE →</a></div>
+        </footer>
+    </div>
+</body>
+
+</html>

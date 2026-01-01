@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 04: Docker-in-Docker | HOLODECK</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;700&family=Orbitron:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/lcars.css">
+    <link rel="stylesheet" href="../css/module.css">
+</head>
+
+<body>
+    <div class="lcars-frame">
+        <!-- Left Sidebar -->
+        <aside class="lcars-sidebar">
+            <div class="lcars-elbow-top"></div>
+            <a href="01-intro.html" class="lcars-bar orange"></a>
+            <a href="02-prerequisites.html" class="lcars-bar gold"></a>
+            <a href="03-basic-setup.html" class="lcars-bar beige"></a>
+            <a href="04-docker-in-docker.html" class="lcars-bar blue active"></a>
+            <a href="05-ai-tools.html" class="lcars-bar purple"></a>
+            <a href="06-networking.html" class="lcars-bar pink"></a>
+            <a href="07-automation.html" class="lcars-bar orange"></a>
+            <a href="08-dashboard.html" class="lcars-bar gold"></a>
+            <a href="09-stress-testing.html" class="lcars-bar beige"></a>
+            <a href="10-advanced.html" class="lcars-bar blue"></a>
+            <div class="lcars-elbow-bottom"></div>
+        </aside>
+
+        <!-- Header -->
+        <header class="lcars-header">
+            <div class="lcars-header-cap"></div>
+            <div class="lcars-header-title">
+                <a href="../index.html" class="back-link">← HOLODECK</a>
+                <span class="module-indicator">MODULE 04</span>
+            </div>
+            <div class="lcars-header-end">
+                <span>DOCKER-IN-DOCKER</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="lcars-main module-content">
+            <article>
+                <!-- Module Title -->
+                <header class="module-header">
+                    <div class="module-number-large">04</div>
+                    <div class="module-title-block">
+                        <h1>Docker-in-Docker</h1>
+                        <p class="module-subtitle">Spawning containers from within your dev container</p>
+                    </div>
+                </header>
+
+                <!-- Learning Objectives -->
+                <section class="objectives-panel">
+                    <h2>🎯 Learning Objectives</h2>
+                    <ul>
+                        <li>Understand Docker-outside-of-Docker (DooD) vs Docker-in-Docker (DinD)</li>
+                        <li>Mount the Docker socket into your container</li>
+                        <li>Launch sub-containers from within your dev container</li>
+                        <li>Create a shared Docker network</li>
+                    </ul>
+                </section>
+
+                <!-- Concepts -->
+                <section class="content-section">
+                    <h2>The Concept: Why Spawn Containers?</h2>
+
+                    <p>Normally, your dev container is an isolated environment. But what if you want to:</p>
+
+                    <ul class="feature-list">
+                        <li>Run a database alongside your app (PostgreSQL, Redis)</li>
+                        <li>Spin up worker containers for parallel tasks</li>
+                        <li>Test microservice architectures</li>
+                        <li>Launch AI agents that need their own isolated environments</li>
+                    </ul>
+
+                    <p>For this, you need your dev container to talk to Docker itself. There are two approaches:</p>
+
+                    <div class="comparison-grid">
+                        <div class="comparison-card">
+                            <h4>🔌 Docker-outside-of-Docker (DooD)</h4>
+                            <p>Mount the host's Docker socket. Containers appear on the host.</p>
+                            <div class="pros">✅ Recommended, simpler, faster</div>
+                        </div>
+                        <div class="comparison-card">
+                            <h4>📦 Docker-in-Docker (DinD)</h4>
+                            <p>Run a Docker daemon inside the container.</p>
+                            <div class="cons">⚠️ More complex, needs privileged mode</div>
+                        </div>
+                    </div>
+
+                    <div class="tip-panel">
+                        <h3>💡 We'll Use DooD</h3>
+                        <p>Docker-outside-of-Docker is the recommended approach. It's simpler, faster, and doesn't
+                            require privileged containers. The containers you spawn appear on the host Docker, making
+                            them easy to manage.</p>
+                    </div>
+                </section>
+
+                <!-- Configuration -->
+                <section class="content-section">
+                    <h2>Step 1: Update devcontainer.json</h2>
+
+                    <p>Add the Docker socket mount and Docker CLI feature:</p>
+
+                    <div class="code-block large">
+                        <pre>{
+    "name": "AI Sandbox",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    
+    // Mount Docker socket from host
+    "mounts": [
+        "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"
+    ],
+    
+    // Add Docker CLI feature
+    "features": {
+        "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+    },
+    
+    // Run as root to access Docker socket (or add user to docker group)
+    "runArgs": ["--group-add", "docker"],
+    
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-azuretools.vscode-docker"
+            ]
+        }
+    }
+}</pre>
+                    </div>
+
+                    <div class="definition-panel">
+                        <h3>Key Additions Explained</h3>
+                        <ul class="property-list">
+                            <li><strong>mounts</strong> — Mounts the host's Docker socket into the container</li>
+                            <li><strong>features</strong> — Adds the Docker CLI and tools automatically</li>
+                            <li><strong>runArgs</strong> — Adds the container user to the docker group</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Test It -->
+                <section class="content-section">
+                    <h2>Step 2: Test Docker Access</h2>
+
+                    <p>Rebuild your container (F1 → "Rebuild Container") and open a terminal:</p>
+
+                    <div class="code-block">
+                        <pre># Verify Docker is accessible
+docker --version
+# Docker version 24.x.x
+
+# List running containers (you'll see your dev container!)
+docker ps
+# CONTAINER ID   IMAGE                           ...
+# a1b2c3d4e5f6   vsc-myproject-abc123           ...
+
+# Spawn a test container
+docker run --rm hello-world
+# Hello from Docker!</pre>
+                    </div>
+
+                    <div class="checklist-panel">
+                        <h3>✅ Verification</h3>
+                        <ul class="checklist">
+                            <li><span class="check-icon">□</span><span><code>docker --version</code> returns a
+                                    version</span></li>
+                            <li><span class="check-icon">□</span><span><code>docker ps</code> shows your dev
+                                    container</span></li>
+                            <li><span class="check-icon">□</span><span><code>docker run hello-world</code> works</span>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Spawn Sub-containers -->
+                <section class="content-section">
+                    <h2>Step 3: Spawn Sub-containers</h2>
+
+                    <p>Now let's spawn a useful sub-container — a Redis instance:</p>
+
+                    <div class="code-block large">
+                        <pre># Start Redis in the background
+docker run -d --name my-redis --rm redis:alpine
+
+# Verify it's running
+docker ps
+# CONTAINER ID   IMAGE          ...   NAMES
+# x1y2z3         redis:alpine   ...   my-redis
+
+# Test connection (from within dev container)
+docker exec my-redis redis-cli ping
+# PONG
+
+# Stop when done
+docker stop my-redis</pre>
+                    </div>
+
+                    <div class="tip-panel">
+                        <h3>💡 Container Lifecycle</h3>
+                        <p>Containers you spawn this way live on the <em>host</em> Docker, not inside your dev
+                            container. They'll persist even if you restart your dev container (unless you use
+                            <code>--rm</code>).</p>
+                    </div>
+                </section>
+
+                <!-- Networking -->
+                <section class="content-section">
+                    <h2>Step 4: Create a Shared Network</h2>
+
+                    <p>For containers to communicate with each other, they need to be on the same Docker network:</p>
+
+                    <div class="code-block large">
+                        <pre># Create a custom network
+docker network create antigravity-net
+
+# Start Redis on the network
+docker run -d --name redis --rm --network antigravity-net redis:alpine
+
+# Start your dev container on the same network
+# (Add to devcontainer.json runArgs)</pre>
+                    </div>
+
+                    <p>Update your <code>devcontainer.json</code>:</p>
+
+                    <div class="code-block">
+                        <pre>"runArgs": [
+    "--group-add", "docker",
+    "--network", "antigravity-net"
+],
+
+// Or create network in initializeCommand
+"initializeCommand": "docker network create antigravity-net 2>/dev/null || true"</pre>
+                    </div>
+
+                    <div class="warning-panel">
+                        <h3>⚠️ Network Must Exist First</h3>
+                        <p>The network needs to exist before the container starts. Use <code>initializeCommand</code> to
+                            create it, or create it manually once.</p>
+                    </div>
+                </section>
+
+                <!-- Diagram -->
+                <section class="content-section">
+                    <h2>Architecture Overview</h2>
+
+                    <div class="diagram-container">
+                        <pre class="lcars-diagram">
+┌────────────────────────────────────────────────────────────────┐
+│  HOST MACHINE                                                  │
+│                                                                │
+│  ┌── Docker Engine ───────────────────────────────────────┐    │
+│  │                                                        │    │
+│  │   ┌── Dev Container ────────────┐                      │    │
+│  │   │                             │                      │    │
+│  │   │  • Your code               │                      │    │
+│  │   │  • VS Code                 │                      │    │
+│  │   │  • Docker CLI ────────────────► Docker Socket     │    │
+│  │   │                             │        │            │    │
+│  │   └─────────────────────────────┘        │            │    │
+│  │                                          │            │    │
+│  │   ← antigravity-net ─────────────────────┼────────→   │    │
+│  │                                          │            │    │
+│  │   ┌─── Redis ───┐    ┌─── Worker ───┐   │            │    │
+│  │   │             │    │              │   ▼            │    │
+│  │   │  Port 6379  │    │  Your task   │   Creates     │    │
+│  │   └─────────────┘    └──────────────┘   containers  │    │
+│  │                                                        │    │
+│  └────────────────────────────────────────────────────────┘    │
+│                                                                │
+└────────────────────────────────────────────────────────────────┘
+                        </pre>
+                    </div>
+                </section>
+
+                <!-- Summary -->
+                <section class="summary-panel">
+                    <h2>📋 Summary</h2>
+                    <ul>
+                        <li>Mount <code>/var/run/docker.sock</code> to access the host's Docker</li>
+                        <li>Use the <code>docker-outside-of-docker</code> feature for CLI tools</li>
+                        <li>Spawned containers live on the host, not inside your dev container</li>
+                        <li>Create a shared network for container-to-container communication</li>
+                        <li>Use <code>initializeCommand</code> to create networks before startup</li>
+                    </ul>
+                </section>
+
+                <!-- Navigation -->
+                <nav class="module-nav">
+                    <a href="03-basic-setup.html" class="nav-button prev">
+                        <span class="nav-label">← Previous</span>
+                        <span class="nav-title">Basic Setup</span>
+                    </a>
+                    <a href="05-ai-tools.html" class="nav-button next">
+                        <span class="nav-label">Next Module →</span>
+                        <span class="nav-title">AI Tools</span>
+                    </a>
+                </nav>
+            </article>
+        </main>
+
+        <!-- Footer -->
+        <footer class="lcars-footer">
+            <div class="lcars-footer-cap"></div>
+            <div class="lcars-footer-content">
+                <span>Module 04 of 10</span>
+                <span>HOLODECK Dev Container Academy</span>
+            </div>
+            <div class="lcars-footer-end">
+                <a href="05-ai-tools.html">CONTINUE →</a>
+            </div>
+        </footer>
+    </div>
+</body>
+
+</html>

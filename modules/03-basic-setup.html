@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 03: Basic Setup | HOLODECK</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;700&family=Orbitron:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/lcars.css">
+    <link rel="stylesheet" href="../css/module.css">
+</head>
+
+<body>
+    <div class="lcars-frame">
+        <!-- Left Sidebar -->
+        <aside class="lcars-sidebar">
+            <div class="lcars-elbow-top"></div>
+            <a href="01-intro.html" class="lcars-bar orange"></a>
+            <a href="02-prerequisites.html" class="lcars-bar gold"></a>
+            <a href="03-basic-setup.html" class="lcars-bar beige active"></a>
+            <a href="04-docker-in-docker.html" class="lcars-bar blue"></a>
+            <a href="05-ai-tools.html" class="lcars-bar purple"></a>
+            <a href="06-networking.html" class="lcars-bar pink"></a>
+            <a href="07-automation.html" class="lcars-bar orange"></a>
+            <a href="08-dashboard.html" class="lcars-bar gold"></a>
+            <a href="09-stress-testing.html" class="lcars-bar beige"></a>
+            <a href="10-advanced.html" class="lcars-bar blue"></a>
+            <div class="lcars-elbow-bottom"></div>
+        </aside>
+
+        <!-- Header -->
+        <header class="lcars-header">
+            <div class="lcars-header-cap"></div>
+            <div class="lcars-header-title">
+                <a href="../index.html" class="back-link">← HOLODECK</a>
+                <span class="module-indicator">MODULE 03</span>
+            </div>
+            <div class="lcars-header-end">
+                <span>BASIC SETUP</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="lcars-main module-content">
+            <article>
+                <!-- Module Title -->
+                <header class="module-header">
+                    <div class="module-number-large">03</div>
+                    <div class="module-title-block">
+                        <h1>Basic Setup</h1>
+                        <p class="module-subtitle">Creating your first devcontainer.json and Dockerfile</p>
+                    </div>
+                </header>
+
+                <!-- Learning Objectives -->
+                <section class="objectives-panel">
+                    <h2>🎯 Learning Objectives</h2>
+                    <ul>
+                        <li>Understand the .devcontainer folder structure</li>
+                        <li>Create a devcontainer.json configuration file</li>
+                        <li>Write a Dockerfile for your dev environment</li>
+                        <li>Launch your first dev container</li>
+                    </ul>
+                </section>
+
+                <!-- Folder Structure -->
+                <section class="content-section">
+                    <h2>The .devcontainer Folder</h2>
+
+                    <p>Every dev container project needs a <code>.devcontainer</code> folder in the root of your
+                        project. This folder contains the configuration files that define your development environment.
+                    </p>
+
+                    <div class="code-block">
+                        <pre>your-project/
+├── .devcontainer/
+│   ├── devcontainer.json    ← Main configuration
+│   └── Dockerfile           ← Container image definition
+├── src/
+└── package.json</pre>
+                    </div>
+
+                    <div class="tip-panel">
+                        <h3>💡 Pro Tip</h3>
+                        <p>You can also put the devcontainer.json in <code>.devcontainer/devcontainer.json</code> or
+                            directly in the root as <code>.devcontainer.json</code>. The folder approach is cleaner when
+                            you have multiple files.</p>
+                    </div>
+                </section>
+
+                <!-- devcontainer.json -->
+                <section class="content-section">
+                    <h2>Step 1: Create devcontainer.json</h2>
+
+                    <p>The <code>devcontainer.json</code> file is the heart of your configuration. It tells VS Code how
+                        to build and run your container.</p>
+
+                    <div class="step-panel">
+                        <div class="step-number">1.1</div>
+                        <div class="step-content">
+                            <h4>Create the folder</h4>
+                            <p>In your project root, create a <code>.devcontainer</code> folder.</p>
+                        </div>
+                    </div>
+
+                    <div class="step-panel">
+                        <div class="step-number">1.2</div>
+                        <div class="step-content">
+                            <h4>Create devcontainer.json</h4>
+                            <p>Create a file called <code>devcontainer.json</code> inside the folder:</p>
+                        </div>
+                    </div>
+
+                    <div class="code-block large">
+                        <pre>{
+    "name": "My Dev Container",
+    
+    // Use the Dockerfile in this folder
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    
+    // Configure VS Code settings
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "dbaeumer.vscode-eslint",
+                "esbenp.prettier-vscode"
+            ],
+            "settings": {
+                "terminal.integrated.defaultProfile.linux": "bash"
+            }
+        }
+    },
+    
+    // Commands to run after container is created
+    "postCreateCommand": "npm install",
+    
+    // Forward ports from container to host
+    "forwardPorts": [3000, 8080]
+}</pre>
+                    </div>
+
+                    <div class="definition-panel">
+                        <h3>Key Properties Explained</h3>
+                        <ul class="property-list">
+                            <li><strong>name</strong> — Display name shown in VS Code</li>
+                            <li><strong>build.dockerfile</strong> — Path to your Dockerfile</li>
+                            <li><strong>customizations.vscode.extensions</strong> — Extensions to auto-install</li>
+                            <li><strong>postCreateCommand</strong> — Runs once after container creation</li>
+                            <li><strong>forwardPorts</strong> — Ports accessible from your host machine</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Dockerfile -->
+                <section class="content-section">
+                    <h2>Step 2: Create the Dockerfile</h2>
+
+                    <p>The Dockerfile defines what's installed in your container. Start with a base image and add your
+                        tools.</p>
+
+                    <div class="code-block large">
+                        <pre># Use Microsoft's dev container base image
+FROM mcr.microsoft.com/devcontainers/javascript-node:22
+
+# Install additional tools
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set working directory
+WORKDIR /workspaces/project
+
+# Optional: Install global npm packages
+RUN npm install -g typescript ts-node</pre>
+                    </div>
+
+                    <div class="tip-panel">
+                        <h3>💡 Base Images</h3>
+                        <p>Microsoft provides optimized base images for common languages:</p>
+                        <ul>
+                            <li><code>mcr.microsoft.com/devcontainers/javascript-node:22</code></li>
+                            <li><code>mcr.microsoft.com/devcontainers/python:3.12</code></li>
+                            <li><code>mcr.microsoft.com/devcontainers/typescript-node:22</code></li>
+                            <li><code>mcr.microsoft.com/devcontainers/go:1.22</code></li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Launch -->
+                <section class="content-section">
+                    <h2>Step 3: Launch Your Container</h2>
+
+                    <div class="step-panel">
+                        <div class="step-number">3.1</div>
+                        <div class="step-content">
+                            <h4>Open in VS Code</h4>
+                            <p>Open your project folder in VS Code.</p>
+                        </div>
+                    </div>
+
+                    <div class="step-panel">
+                        <div class="step-number">3.2</div>
+                        <div class="step-content">
+                            <h4>Reopen in Container</h4>
+                            <p>Press <kbd>F1</kbd>, type <strong>"Reopen in Container"</strong>, and select it.</p>
+                            <p>VS Code will build the Docker image and start your container.</p>
+                        </div>
+                    </div>
+
+                    <div class="step-panel">
+                        <div class="step-number">3.3</div>
+                        <div class="step-content">
+                            <h4>Wait for Build</h4>
+                            <p>First build takes a few minutes. You'll see progress in the bottom-right notification.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step-panel">
+                        <div class="step-number">3.4</div>
+                        <div class="step-content">
+                            <h4>You're In!</h4>
+                            <p>When complete, you'll see <strong>"Dev Container: My Dev Container"</strong> in the
+                                bottom-left corner. You're now working inside the container!</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Verify -->
+                <section class="content-section">
+                    <h2>Step 4: Verify It Works</h2>
+
+                    <p>Open a terminal in VS Code (<kbd>Ctrl+`</kbd>) and run:</p>
+
+                    <div class="code-block">
+                        <pre># Check you're in the container
+hostname
+# Should show a random container ID like "a1b2c3d4e5f6"
+
+# Check Node is installed
+node --version
+# Should show v22.x.x
+
+# Check your project files are mounted
+ls -la
+# Should show your project files</pre>
+                    </div>
+
+                    <div class="checklist-panel">
+                        <h3>✅ Success Checklist</h3>
+                        <ul class="checklist">
+                            <li><span class="check-icon">□</span><span>VS Code shows "Dev Container" in
+                                    bottom-left</span></li>
+                            <li><span class="check-icon">□</span><span>Terminal opens inside the container</span></li>
+                            <li><span class="check-icon">□</span><span>Your project files are visible</span></li>
+                            <li><span class="check-icon">□</span><span>Extensions listed in config are installed</span>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Complete Config -->
+                <section class="content-section">
+                    <h2>Complete Example</h2>
+
+                    <p>Here's a complete, production-ready configuration:</p>
+
+                    <h4>📄 .devcontainer/devcontainer.json</h4>
+                    <div class="code-block large">
+                        <pre>{
+    "name": "Node.js Development",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "dbaeumer.vscode-eslint",
+                "esbenp.prettier-vscode",
+                "bradlc.vscode-tailwindcss"
+            ],
+            "settings": {
+                "editor.formatOnSave": true,
+                "editor.defaultFormatter": "esbenp.prettier-vscode"
+            }
+        }
+    },
+    "postCreateCommand": "npm install",
+    "forwardPorts": [3000],
+    "remoteUser": "node"
+}</pre>
+                    </div>
+
+                    <h4>📄 .devcontainer/Dockerfile</h4>
+                    <div class="code-block large">
+                        <pre>FROM mcr.microsoft.com/devcontainers/javascript-node:22
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    vim \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install global npm packages
+RUN npm install -g typescript ts-node nodemon
+
+# Set working directory
+WORKDIR /workspaces/project</pre>
+                    </div>
+                </section>
+
+                <!-- Summary -->
+                <section class="summary-panel">
+                    <h2>📋 Summary</h2>
+                    <ul>
+                        <li>Dev container config lives in <code>.devcontainer/</code> folder</li>
+                        <li><code>devcontainer.json</code> defines VS Code settings and extensions</li>
+                        <li><code>Dockerfile</code> defines the container image and installed tools</li>
+                        <li>Use "Reopen in Container" to launch</li>
+                        <li>Changes to devcontainer.json require "Rebuild Container"</li>
+                    </ul>
+                </section>
+
+                <!-- Navigation -->
+                <nav class="module-nav">
+                    <a href="02-prerequisites.html" class="nav-button prev">
+                        <span class="nav-label">← Previous</span>
+                        <span class="nav-title">Prerequisites</span>
+                    </a>
+                    <a href="04-docker-in-docker.html" class="nav-button next">
+                        <span class="nav-label">Next Module →</span>
+                        <span class="nav-title">Docker-in-Docker</span>
+                    </a>
+                </nav>
+            </article>
+        </main>
+
+        <!-- Footer -->
+        <footer class="lcars-footer">
+            <div class="lcars-footer-cap"></div>
+            <div class="lcars-footer-content">
+                <span>Module 03 of 10</span>
+                <span>HOLODECK Dev Container Academy</span>
+            </div>
+            <div class="lcars-footer-end">
+                <a href="04-docker-in-docker.html">CONTINUE →</a>
+            </div>
+        </footer>
+    </div>
+</body>
+
+</html>

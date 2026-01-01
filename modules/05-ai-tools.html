@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 05: AI Tools | HOLODECK</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;700&family=Orbitron:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/lcars.css">
+    <link rel="stylesheet" href="../css/module.css">
+</head>
+
+<body>
+    <div class="lcars-frame">
+        <!-- Left Sidebar -->
+        <aside class="lcars-sidebar">
+            <div class="lcars-elbow-top"></div>
+            <a href="01-intro.html" class="lcars-bar orange"></a>
+            <a href="02-prerequisites.html" class="lcars-bar gold"></a>
+            <a href="03-basic-setup.html" class="lcars-bar beige"></a>
+            <a href="04-docker-in-docker.html" class="lcars-bar blue"></a>
+            <a href="05-ai-tools.html" class="lcars-bar purple active"></a>
+            <a href="06-networking.html" class="lcars-bar pink"></a>
+            <a href="07-automation.html" class="lcars-bar orange"></a>
+            <a href="08-dashboard.html" class="lcars-bar gold"></a>
+            <a href="09-stress-testing.html" class="lcars-bar beige"></a>
+            <a href="10-advanced.html" class="lcars-bar blue"></a>
+            <div class="lcars-elbow-bottom"></div>
+        </aside>
+
+        <!-- Header -->
+        <header class="lcars-header">
+            <div class="lcars-header-cap"></div>
+            <div class="lcars-header-title">
+                <a href="../index.html" class="back-link">← HOLODECK</a>
+                <span class="module-indicator">MODULE 05</span>
+            </div>
+            <div class="lcars-header-end">
+                <span>AI TOOLS</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="lcars-main module-content">
+            <article>
+                <!-- Module Title -->
+                <header class="module-header">
+                    <div class="module-number-large">05</div>
+                    <div class="module-title-block">
+                        <h1>AI Tools Integration</h1>
+                        <p class="module-subtitle">Installing Gemini CLI, Claude, and other AI coding assistants</p>
+                    </div>
+                </header>
+
+                <!-- Learning Objectives -->
+                <section class="objectives-panel">
+                    <h2>🎯 Learning Objectives</h2>
+                    <ul>
+                        <li>Install Gemini CLI in your dev container</li>
+                        <li>Set up Claude Code for AI assistance</li>
+                        <li>Configure API keys securely</li>
+                        <li>Create helpful aliases for AI tools</li>
+                    </ul>
+                </section>
+
+                <!-- Why AI Tools -->
+                <section class="content-section">
+                    <h2>Why AI Tools in Dev Containers?</h2>
+
+                    <p>AI coding assistants are incredibly powerful when they can:</p>
+
+                    <ul class="feature-list">
+                        <li>See your entire project structure</li>
+                        <li>Read and write files directly</li>
+                        <li>Run terminal commands</li>
+                        <li>Access your development environment</li>
+                    </ul>
+
+                    <p>By installing AI CLIs <em>inside</em> your dev container, you give them full access to your
+                        project while keeping them sandboxed from your host machine. This is the <strong>AI
+                            Sandbox</strong> concept.</p>
+
+                    <div class="vision-panel">
+                        <h3>🤖 The Vision</h3>
+                        <p>Imagine AI agents that can not only write code but also run tests, spawn worker containers,
+                            and validate their own changes. That's what we're building.</p>
+                    </div>
+                </section>
+
+                <!-- Gemini CLI -->
+                <section class="content-section">
+                    <h2>Step 1: Install Gemini CLI</h2>
+
+                    <p>Google's Gemini CLI is a powerful coding assistant. We'll install it in the Dockerfile for
+                        caching.</p>
+
+                    <h4>📄 Update Dockerfile</h4>
+                    <div class="code-block large">
+                        <pre>FROM mcr.microsoft.com/devcontainers/javascript-node:22
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git curl vim \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install AI CLI tools globally (cached in Docker layer)
+RUN npm install -g @google/gemini-cli
+
+# Set working directory
+WORKDIR /workspaces/project</pre>
+                    </div>
+
+                    <div class="tip-panel">
+                        <h3>💡 Why in Dockerfile?</h3>
+                        <p>Installing in the Dockerfile means it's cached as a Docker layer. Rebuilding the container
+                            won't re-download Gemini CLI unless the Dockerfile changes.</p>
+                    </div>
+                </section>
+
+                <!-- API Keys -->
+                <section class="content-section">
+                    <h2>Step 2: Configure API Keys</h2>
+
+                    <p>AI tools need API keys to function. There are several ways to provide them:</p>
+
+                    <div class="comparison-grid">
+                        <div class="comparison-card">
+                            <h4>🔐 Environment Variables</h4>
+                            <p>Set in your shell or devcontainer.json</p>
+                            <div class="pros">✅ Standard, works everywhere</div>
+                        </div>
+                        <div class="comparison-card">
+                            <h4>📁 .env File</h4>
+                            <p>Store in file, load with dotenv</p>
+                            <div class="cons">⚠️ Don't commit to git!</div>
+                        </div>
+                    </div>
+
+                    <h4>Option A: Pass from Host Environment</h4>
+                    <p>Add to your <code>devcontainer.json</code>:</p>
+
+                    <div class="code-block">
+                        <pre>{
+    "containerEnv": {
+        "GEMINI_API_KEY": "${localEnv:GEMINI_API_KEY}",
+        "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}"
+    }
+}</pre>
+                    </div>
+
+                    <p>This pulls keys from your host machine's environment variables into the container.</p>
+
+                    <h4>Option B: Setup Script</h4>
+                    <p>Add to <code>setup.sh</code> that runs on container start:</p>
+
+                    <div class="code-block">
+                        <pre># In postCreateCommand or setup.sh
+export GEMINI_API_KEY="your-key-here"
+echo 'export GEMINI_API_KEY="your-key"' >> ~/.bashrc</pre>
+                    </div>
+
+                    <div class="warning-panel">
+                        <h3>⚠️ Security Warning</h3>
+                        <p>Never commit API keys to Git! Add <code>.env</code> and any files containing keys to your
+                            <code>.gitignore</code>.</p>
+                    </div>
+                </section>
+
+                <!-- Claude -->
+                <section class="content-section">
+                    <h2>Step 3: Install Claude Code</h2>
+
+                    <p>Anthropic's Claude Code is another excellent AI assistant. Add it to your Dockerfile:</p>
+
+                    <div class="code-block large">
+                        <pre># Install both AI CLI tools
+RUN npm install -g @google/gemini-cli @anthropic-ai/claude-code</pre>
+                    </div>
+
+                    <p>After rebuilding, verify both are installed:</p>
+
+                    <div class="code-block">
+                        <pre># Test Gemini CLI
+gemini --version
+
+# Test Claude
+claude --version</pre>
+                    </div>
+                </section>
+
+                <!-- Aliases -->
+                <section class="content-section">
+                    <h2>Step 4: Create Helpful Aliases</h2>
+
+                    <p>Make AI tools easier to use with aliases in your <code>setup.sh</code>:</p>
+
+                    <div class="code-block large">
+                        <pre># Add to setup.sh or postCreateCommand
+cat >> ~/.bashrc << 'EOF'
+
+# AI Tool Aliases
+alias g='gemini'
+alias c='claude'
+alias ai='gemini'
+
+# Quick AI commands
+alias ai-review='gemini "Review this code for bugs and improvements"'
+alias ai-test='gemini "Write tests for the recent changes"'
+alias ai-doc='gemini "Add documentation to this file"'
+
+EOF</pre>
+                    </div>
+
+                    <div class="tip-panel">
+                        <h3>💡 Project-Specific Aliases</h3>
+                        <p>You can also scope Gemini to your project directory:</p>
+                        <div class="code-block">
+                            <pre>alias gemini='gemini --include-directories /workspaces/project'</pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Usage -->
+                <section class="content-section">
+                    <h2>Using AI Tools</h2>
+
+                    <p>Once set up, you can interact with AI directly from the terminal:</p>
+
+                    <div class="code-block large">
+                        <pre># Start an interactive session
+gemini
+
+# Ask a question
+gemini "How do I add authentication to this Express app?"
+
+# Get help with a specific file
+gemini "Explain what src/utils.ts does"
+
+# Generate code
+gemini "Create a REST API endpoint for user registration"</pre>
+                    </div>
+
+                    <div class="definition-panel">
+                        <h3>What AI Agents Can Do</h3>
+                        <ul class="property-list">
+                            <li><strong>Read files</strong> — See your project code</li>
+                            <li><strong>Write files</strong> — Generate and modify code</li>
+                            <li><strong>Run commands</strong> — Execute npm, git, docker, etc.</li>
+                            <li><strong>Spawn containers</strong> — With Docker-in-Docker access!</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Summary -->
+                <section class="summary-panel">
+                    <h2>📋 Summary</h2>
+                    <ul>
+                        <li>Install AI CLIs in Dockerfile for layer caching</li>
+                        <li>Pass API keys via <code>containerEnv</code> from host</li>
+                        <li>Never commit API keys to version control</li>
+                        <li>Create aliases for frequently used AI commands</li>
+                        <li>AI tools + Docker access = powerful automation</li>
+                    </ul>
+                </section>
+
+                <!-- Navigation -->
+                <nav class="module-nav">
+                    <a href="04-docker-in-docker.html" class="nav-button prev">
+                        <span class="nav-label">← Previous</span>
+                        <span class="nav-title">Docker-in-Docker</span>
+                    </a>
+                    <a href="06-networking.html" class="nav-button next">
+                        <span class="nav-label">Next Module →</span>
+                        <span class="nav-title">Networking</span>
+                    </a>
+                </nav>
+            </article>
+        </main>
+
+        <!-- Footer -->
+        <footer class="lcars-footer">
+            <div class="lcars-footer-cap"></div>
+            <div class="lcars-footer-content">
+                <span>Module 05 of 10</span>
+                <span>HOLODECK Dev Container Academy</span>
+            </div>
+            <div class="lcars-footer-end">
+                <a href="06-networking.html">CONTINUE →</a>
+            </div>
+        </footer>
+    </div>
+</body>
+
+</html>

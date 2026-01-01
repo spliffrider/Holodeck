@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 10: Advanced Topics | HOLODECK</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;700&family=Orbitron:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/lcars.css">
+    <link rel="stylesheet" href="../css/module.css">
+</head>
+
+<body>
+    <div class="lcars-frame">
+        <aside class="lcars-sidebar">
+            <div class="lcars-elbow-top"></div>
+            <a href="01-intro.html" class="lcars-bar orange"></a>
+            <a href="02-prerequisites.html" class="lcars-bar gold"></a>
+            <a href="03-basic-setup.html" class="lcars-bar beige"></a>
+            <a href="04-docker-in-docker.html" class="lcars-bar blue"></a>
+            <a href="05-ai-tools.html" class="lcars-bar purple"></a>
+            <a href="06-networking.html" class="lcars-bar pink"></a>
+            <a href="07-automation.html" class="lcars-bar orange"></a>
+            <a href="08-dashboard.html" class="lcars-bar gold"></a>
+            <a href="09-stress-testing.html" class="lcars-bar beige"></a>
+            <a href="10-advanced.html" class="lcars-bar blue active"></a>
+            <div class="lcars-elbow-bottom"></div>
+        </aside>
+
+        <header class="lcars-header">
+            <div class="lcars-header-cap"></div>
+            <div class="lcars-header-title">
+                <a href="../index.html" class="back-link">← HOLODECK</a>
+                <span class="module-indicator">MODULE 10</span>
+            </div>
+            <div class="lcars-header-end"><span>ADVANCED</span></div>
+        </header>
+
+        <main class="lcars-main module-content">
+            <article>
+                <header class="module-header">
+                    <div class="module-number-large">10</div>
+                    <div class="module-title-block">
+                        <h1>Advanced Topics</h1>
+                        <p class="module-subtitle">Multi-agent orchestration, fractal agents, and future directions</p>
+                    </div>
+                </header>
+
+                <section class="objectives-panel">
+                    <h2>🎯 Learning Objectives</h2>
+                    <ul>
+                        <li>Understand multi-agent orchestration patterns</li>
+                        <li>Learn about fractal agent architectures</li>
+                        <li>Explore AI agent handoffs and context management</li>
+                        <li>See the future possibilities</li>
+                    </ul>
+                </section>
+
+                <section class="content-section">
+                    <h2>Multi-Agent Orchestration</h2>
+
+                    <p>With Docker-in-Docker and AI tools, you can orchestrate multiple AI agents working in parallel:
+                    </p>
+
+                    <div class="diagram-container">
+                        <pre class="lcars-diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│  CAPTAIN (Orchestrator Agent)                                  │
+│                                                                 │
+│  "Jean-Luc coordinates the mission"                            │
+│                                                                 │
+│      ┌──────────────┬──────────────┬──────────────┐             │
+│      ▼              ▼              ▼              ▼             │
+│  ┌───────┐    ┌───────┐    ┌───────┐    ┌───────┐              │
+│  │ Felix │    │ Oscar │    │ Danny │    │ Max   │              │
+│  │  UI   │    │Backend│    │Prompts│    │Growth │              │
+│  └───┬───┘    └───┬───┘    └───┬───┘    └───┬───┘              │
+│      │            │            │            │                   │
+│      └────────────┴────────────┴────────────┘                   │
+│                        │                                        │
+│                        ▼                                        │
+│               [ Shared Context ]                                │
+│               [ Handoff Notes  ]                                │
+└─────────────────────────────────────────────────────────────────┘
+                        </pre>
+                    </div>
+
+                    <div class="definition-panel">
+                        <h3>Agent Specializations</h3>
+                        <ul class="property-list">
+                            <li><strong>Felix</strong> — Frontend, UI, CSS, design</li>
+                            <li><strong>Oscar</strong> — Backend, Supabase, APIs</li>
+                            <li><strong>Danny</strong> — Prompt engineering, AI instructions</li>
+                            <li><strong>Max</strong> — Monetization, payments, growth</li>
+                            <li><strong>Tony</strong> — Context handoffs, session transitions</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>Fractal Agents</h2>
+
+                    <p>The concept of <em>fractal agents</em> — agents that can spawn their own sub-agents:</p>
+
+                    <div class="code-block large">
+                        <pre># Primary agent spawns a research sub-agent
+docker run --rm \
+    -v "${HOST_PROJECT_PATH}:/workspace" \
+    --network antigravity-net \
+    -e TASK="Research authentication best practices" \
+    my-research-agent
+
+# Sub-agent can spawn its own workers
+# → Creates test-worker-1, test-worker-2, etc.</pre>
+                    </div>
+
+                    <div class="vision-panel">
+                        <h3>🔮 The Vision</h3>
+                        <p>Imagine an AI that receives a task like "Build a user authentication system" and:</p>
+                        <ul>
+                            <li>Spawns a research agent to investigate best practices</li>
+                            <li>Spawns a coding agent to implement the solution</li>
+                            <li>Spawns a testing agent to validate the code</li>
+                            <li>All running in parallel containers</li>
+                            <li>All coordinated by a captain agent</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>Context Handoffs</h2>
+
+                    <p>When switching between AI agents or models, context must be preserved:</p>
+
+                    <h4>📄 handoff.md Template</h4>
+                    <div class="code-block large">
+                        <pre># Agent Handoff Notes
+
+## Current State
+- Working on: User authentication feature
+- Files modified: src/auth.ts, src/middleware.ts
+- Tests passing: 8/10
+
+## Blockers
+- Need clarification on password requirements
+- OAuth provider selection pending
+
+## Next Steps
+1. Implement password validation
+2. Add rate limiting
+3. Write integration tests
+
+## Context for Next Agent
+The user prefers Supabase for auth. Previous attempts
+with custom JWT failed due to refresh token issues.</pre>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>Future Possibilities</h2>
+
+                    <div class="future-grid">
+                        <div class="future-card">
+                            <div class="future-icon">🤖</div>
+                            <h4>Autonomous Development</h4>
+                            <p>AI agents that can develop, test, and deploy features with minimal human intervention.
+                            </p>
+                        </div>
+                        <div class="future-card">
+                            <div class="future-icon">🌐</div>
+                            <h4>Distributed Agent Networks</h4>
+                            <p>Agents running across multiple machines, collaborating on large projects.</p>
+                        </div>
+                        <div class="future-card">
+                            <div class="future-icon">🧠</div>
+                            <h4>Learning Agents</h4>
+                            <p>Agents that improve their workflows based on past successes and failures.</p>
+                        </div>
+                        <div class="future-card">
+                            <div class="future-icon">🔄</div>
+                            <h4>Self-Healing Containers</h4>
+                            <p>Containers that detect issues and automatically restart or scale.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>Congratulations! 🎉</h2>
+
+                    <div class="completion-panel">
+                        <h3>🖖 You've Completed HOLODECK Academy!</h3>
+                        <p>You now have the knowledge to build:</p>
+                        <ul>
+                            <li>Fully configured dev containers</li>
+                            <li>Docker-in-Docker environments</li>
+                            <li>AI-powered development sandboxes</li>
+                            <li>Container orchestration systems</li>
+                            <li>Real-time monitoring dashboards</li>
+                        </ul>
+                        <p class="live-long">Live long and prosper. 🖖</p>
+                    </div>
+                </section>
+
+                <section class="summary-panel">
+                    <h2>📋 Course Summary</h2>
+                    <ul>
+                        <li>Dev containers solve environment inconsistency</li>
+                        <li>Docker-in-Docker enables container orchestration</li>
+                        <li>AI tools become more powerful with full system access</li>
+                        <li>Networking and volumes enable persistence</li>
+                        <li>Automation saves time with aliases and scripts</li>
+                        <li>The future is multi-agent, fractal, autonomous</li>
+                    </ul>
+                </section>
+
+                <nav class="module-nav">
+                    <a href="09-stress-testing.html" class="nav-button prev">
+                        <span class="nav-label">← Previous</span>
+                        <span class="nav-title">Stress Testing</span>
+                    </a>
+                    <a href="../index.html" class="nav-button next">
+                        <span class="nav-label">Return to →</span>
+                        <span class="nav-title">Home</span>
+                    </a>
+                </nav>
+            </article>
+        </main>
+
+        <footer class="lcars-footer">
+            <div class="lcars-footer-cap"></div>
+            <div class="lcars-footer-content">
+                <span>Module 10 of 10</span>
+                <span>HOLODECK Dev Container Academy — COMPLETE</span>
+            </div>
+            <div class="lcars-footer-end"><a href="../index.html">HOME</a></div>
+        </footer>
+    </div>
+</body>
+
+</html>

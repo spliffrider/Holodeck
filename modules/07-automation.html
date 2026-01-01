@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 07: Automation | HOLODECK</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;700&family=Orbitron:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/lcars.css">
+    <link rel="stylesheet" href="../css/module.css">
+</head>
+
+<body>
+    <div class="lcars-frame">
+        <aside class="lcars-sidebar">
+            <div class="lcars-elbow-top"></div>
+            <a href="01-intro.html" class="lcars-bar orange"></a>
+            <a href="02-prerequisites.html" class="lcars-bar gold"></a>
+            <a href="03-basic-setup.html" class="lcars-bar beige"></a>
+            <a href="04-docker-in-docker.html" class="lcars-bar blue"></a>
+            <a href="05-ai-tools.html" class="lcars-bar purple"></a>
+            <a href="06-networking.html" class="lcars-bar pink"></a>
+            <a href="07-automation.html" class="lcars-bar orange active"></a>
+            <a href="08-dashboard.html" class="lcars-bar gold"></a>
+            <a href="09-stress-testing.html" class="lcars-bar beige"></a>
+            <a href="10-advanced.html" class="lcars-bar blue"></a>
+            <div class="lcars-elbow-bottom"></div>
+        </aside>
+
+        <header class="lcars-header">
+            <div class="lcars-header-cap"></div>
+            <div class="lcars-header-title">
+                <a href="../index.html" class="back-link">← HOLODECK</a>
+                <span class="module-indicator">MODULE 07</span>
+            </div>
+            <div class="lcars-header-end"><span>AUTOMATION</span></div>
+        </header>
+
+        <main class="lcars-main module-content">
+            <article>
+                <header class="module-header">
+                    <div class="module-number-large">07</div>
+                    <div class="module-title-block">
+                        <h1>Automation & Aliases</h1>
+                        <p class="module-subtitle">Health checks, setup scripts, and productivity shortcuts</p>
+                    </div>
+                </header>
+
+                <section class="objectives-panel">
+                    <h2>🎯 Learning Objectives</h2>
+                    <ul>
+                        <li>Create a consolidated setup.sh script</li>
+                        <li>Implement health checks on container start</li>
+                        <li>Define useful Docker and workflow aliases</li>
+                        <li>Set up Docker Compose shortcuts</li>
+                    </ul>
+                </section>
+
+                <section class="content-section">
+                    <h2>The Setup Script</h2>
+                    <p>Instead of cramming everything into <code>postCreateCommand</code>, create a dedicated setup
+                        script:</p>
+
+                    <h4>📄 .devcontainer/setup.sh</h4>
+                    <div class="code-block large">
+                        <pre>#!/bin/bash
+set -e
+
+echo "🚀 Setting up AI Sandbox..."
+
+# Fix permissions (Windows volume mounts)
+sudo chown -R node:node /workspaces/antigravity 2>/dev/null || true
+
+# Git config for dev container
+git config --global --add safe.directory /workspaces/antigravity
+
+# Export host path to bashrc
+echo 'export HOST_PROJECT_PATH="'"$HOST_PROJECT_PATH"'"' >> ~/.bashrc
+
+# === Docker Aliases ===
+cat >> ~/.bashrc << 'EOF'
+# Docker status and cleanup
+alias docker-status='docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"'
+alias docker-cleanup='docker rm $(docker ps -aq -f status=exited) 2>/dev/null || echo "No exited containers"'
+alias docker-nuke='docker stop $(docker ps -aq) 2>/dev/null; docker rm $(docker ps -aq) 2>/dev/null || echo "Done"'
+alias docker-workers='docker ps --filter "name=worker" --format "{{.Names}}: {{.Status}}"'
+
+# Docker Compose shortcuts
+alias db-up='docker compose -f .devcontainer/compose-db.yml up -d'
+alias db-down='docker compose -f .devcontainer/compose-db.yml down'
+alias workers-up='docker compose -f .devcontainer/compose-workers.yml up -d --scale worker=3'
+alias redis-up='docker compose -f .devcontainer/compose-redis.yml up -d'
+
+# Dashboard
+alias dashboard='node .devcontainer/dashboard-server.js'
+EOF
+
+# Run health check
+bash .devcontainer/health-check.sh
+
+echo "✅ Setup complete! Type 'help-docker' for available commands."</pre>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>Health Checks</h2>
+                    <p>Validate that everything works on container start:</p>
+
+                    <h4>📄 .devcontainer/health-check.sh</h4>
+                    <div class="code-block large">
+                        <pre>#!/bin/bash
+echo "🏥 Running health checks..."
+
+# Check Docker access
+if docker info > /dev/null 2>&1; then
+    echo "✅ Docker: Connected"
+else
+    echo "❌ Docker: Not accessible"
+    exit 1
+fi
+
+# Check network exists
+if docker network inspect antigravity-net > /dev/null 2>&1; then
+    echo "✅ Network: antigravity-net exists"
+else
+    echo "⚠️  Network: Creating antigravity-net..."
+    docker network create antigravity-net
+fi
+
+# Check HOST_PROJECT_PATH
+if [ -n "$HOST_PROJECT_PATH" ]; then
+    echo "✅ Host Path: $HOST_PROJECT_PATH"
+else
+    echo "⚠️  Host Path: Not set"
+fi
+
+# Test sub-container spawn
+echo "🧪 Testing sub-container..."
+docker run --rm alpine echo "Hello from sub-container" > /dev/null 2>&1
+if [ $? -eq 0 ]; then
+    echo "✅ Sub-containers: Working"
+else
+    echo "❌ Sub-containers: Failed"
+fi
+
+echo "🏥 Health check complete!"</pre>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>Docker Compose Files</h2>
+                    <p>Pre-configure common service stacks:</p>
+
+                    <h4>📄 .devcontainer/compose-db.yml</h4>
+                    <div class="code-block large">
+                        <pre>version: '3.8'
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: devpass
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    networks:
+      - antigravity-net
+
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@local.dev
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    networks:
+      - antigravity-net
+
+networks:
+  antigravity-net:
+    external: true</pre>
+                    </div>
+
+                    <div class="tip-panel">
+                        <h3>💡 Usage</h3>
+                        <p>Start the database stack with: <code>db-up</code><br>
+                            Stop with: <code>db-down</code></p>
+                    </div>
+                </section>
+
+                <section class="content-section">
+                    <h2>Alias Quick Reference</h2>
+
+                    <div class="alias-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Alias</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>docker-status</code></td>
+                                    <td>Show all containers with status</td>
+                                </tr>
+                                <tr>
+                                    <td><code>docker-cleanup</code></td>
+                                    <td>Remove exited containers</td>
+                                </tr>
+                                <tr>
+                                    <td><code>docker-nuke</code></td>
+                                    <td>Stop and remove ALL containers</td>
+                                </tr>
+                                <tr>
+                                    <td><code>docker-workers</code></td>
+                                    <td>List worker containers</td>
+                                </tr>
+                                <tr>
+                                    <td><code>db-up</code></td>
+                                    <td>Start PostgreSQL + pgAdmin</td>
+                                </tr>
+                                <tr>
+                                    <td><code>db-down</code></td>
+                                    <td>Stop database stack</td>
+                                </tr>
+                                <tr>
+                                    <td><code>workers-up</code></td>
+                                    <td>Start Redis + 3 workers</td>
+                                </tr>
+                                <tr>
+                                    <td><code>dashboard</code></td>
+                                    <td>Launch LCARS dashboard</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="summary-panel">
+                    <h2>📋 Summary</h2>
+                    <ul>
+                        <li>Use <code>setup.sh</code> for organized post-creation commands</li>
+                        <li>Health checks validate Docker, networks, and sub-containers</li>
+                        <li>Aliases boost productivity with common Docker tasks</li>
+                        <li>Compose files pre-configure database and worker stacks</li>
+                    </ul>
+                </section>
+
+                <nav class="module-nav">
+                    <a href="06-networking.html" class="nav-button prev">
+                        <span class="nav-label">← Previous</span>
+                        <span class="nav-title">Networking</span>
+                    </a>
+                    <a href="08-dashboard.html" class="nav-button next">
+                        <span class="nav-label">Next Module →</span>
+                        <span class="nav-title">Dashboard</span>
+                    </a>
+                </nav>
+            </article>
+        </main>
+
+        <footer class="lcars-footer">
+            <div class="lcars-footer-cap"></div>
+            <div class="lcars-footer-content">
+                <span>Module 07 of 10</span>
+                <span>HOLODECK Dev Container Academy</span>
+            </div>
+            <div class="lcars-footer-end"><a href="08-dashboard.html">CONTINUE →</a></div>
+        </footer>
+    </div>
+</body>
+
+</html>
